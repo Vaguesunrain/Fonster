@@ -1,0 +1,238 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Pages"
+             xmlns:services="using:Fonster.Services"
+             xmlns:components="using:Fonster.Views.Components"
+             x:Class="Fonster.Views.Pages.SongsView"
+             x:Name="Root"
+             x:DataType="vm:SongsViewModel"
+             Background="Transparent">
+
+    <UserControl.Styles>
+        <!-- 极简搜索框：无边框，只有底部极细横线 -->
+        <Style Selector="TextBox.minimalSearch">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineHairline}"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="0,4,0,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+        </Style>
+        <Style Selector="TextBox.minimalSearch:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineStrong}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+        <Style Selector="TextBox.minimalSearch:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.TextMuted}"/>
+        </Style>
+
+        <!-- ListBox 与极简曲目条样式 -->
+        <Style Selector="ListBox.songList">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.songList ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="ListBox.songList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileSurface}"/>
+        </Style>
+        <Style Selector="ListBox.songList ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileHover}"/>
+        </Style>
+
+        <!-- 选中时左侧出现 2px 极细指示线 -->
+        <Style Selector="ListBox.songList ListBoxItem Border.activeBar">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.songList ListBoxItem:selected Border.activeBar">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- SQ / HQ 北欧微徽章 -->
+        <Style Selector="Border.qualityBadge">
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.qualityBadge TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="LetterSpacing" Value="0.5"/>
+        </Style>
+        <Style Selector="Border.qualityBadge.sq">
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BadgeSq}"/>
+        </Style>
+        <Style Selector="Border.qualityBadge.sq TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.BadgeSq}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, Auto, *">
+
+        <!-- 顶部：极简搜索条 + 曲目总数 -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,14">
+            <TextBox Grid.Column="0"
+                     Classes="minimalSearch"
+                     Text="{Binding SearchQuery}"
+                     Watermark="{DynamicResource Songs.SearchPlaceholder}"
+                     MaxWidth="260"
+                     HorizontalAlignment="Left"
+                     MinWidth="180"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TotalCount}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                <TextBlock Text="{DynamicResource Songs.TotalUnit}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 表头行（与下方条形对齐） -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="34, *, 0.72*, Auto, 60"
+              Margin="0,0,10,6"
+              IsVisible="{Binding !IsEmpty}">
+            <TextBlock Grid.Column="0" Text="#" FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="{DynamicResource Songs.Col.Title}" FontSize="10" LetterSpacing="1" Foreground="{DynamicResource Theme.TextMuted}" Margin="4,0,12,0"/>
+            <TextBlock Grid.Column="2" Text="{DynamicResource Songs.Col.Artist}" FontSize="10" LetterSpacing="1" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,0,12,0"/>
+
+            <!-- 宽屏才显示的扩展表头（专辑 + 规格弹性列宽） -->
+            <Grid Grid.Column="3"
+                  ColumnDefinitions="Auto, Auto"
+                  IsVisible="{Binding #Root.IsWideLayout}">
+                <TextBlock Grid.Column="0"
+                           Width="{Binding #Root.AlbumColWidth}"
+                           Text="{DynamicResource Songs.Col.Album}"
+                           FontSize="10" LetterSpacing="1"
+                           Foreground="{DynamicResource Theme.TextMuted}"
+                           Margin="0,0,24,0"/>
+                <TextBlock Grid.Column="1"
+                           Width="{Binding #Root.SpecColWidth}"
+                           Text="{DynamicResource Songs.Col.Spec}"
+                           FontSize="10" LetterSpacing="1"
+                           Foreground="{DynamicResource Theme.TextMuted}"
+                           Margin="0,0,16,0"/>
+            </Grid>
+
+            <TextBlock Grid.Column="4" Text="{DynamicResource Songs.Col.Duration}" FontSize="10" LetterSpacing="1" Foreground="{DynamicResource Theme.TextMuted}" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 空曲库提示 -->
+        <TextBlock Grid.Row="2"
+                   Text="{DynamicResource Songs.EmptyHint}"
+                   IsVisible="{Binding IsEmpty}"
+                   FontSize="12"
+                   Foreground="{DynamicResource Theme.TextMuted}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"/>
+
+        <!-- 歌曲条形列表 -->
+        <ListBox Grid.Row="2"
+                 Classes="songList"
+                 ItemsSource="{Binding FilteredSongs}"
+                 SelectedItem="{Binding SelectedSong}"
+                 DoubleTapped="OnSongDoubleTapped"
+                 IsVisible="{Binding !IsEmpty}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="services:SongItem">
+                    <!-- 发丝底部分割线 -->
+                    <Border components:SongContextMenu.Song="{Binding}"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource Theme.LineHairline}"
+                            BorderThickness="0,0,0,1"
+                            Height="44"
+                            Padding="0,0,10,0">
+
+                        <Grid ColumnDefinitions="34, *, 0.72*, Auto, 60">
+
+                            <!-- 左侧极细选中指示线 + 序号 -->
+                            <Grid Grid.Column="0">
+                                <Border Classes="activeBar"
+                                        Width="2" Height="16"
+                                        Background="{DynamicResource Theme.LineStrong}"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding IndexText}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource Theme.TextMuted}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- 歌名 -->
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Title}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextPrimary}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="4,0,12,0"/>
+
+                            <!-- 歌手 -->
+                            <TextBlock Grid.Column="2"
+                                       Text="{Binding Artist}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,0,12,0"/>
+
+                            <!-- 扩展信息（弹性列宽：专辑 + SQ/HQ + 采样率） -->
+                            <Grid Grid.Column="3"
+                                  ColumnDefinitions="Auto, Auto"
+                                  IsVisible="{Binding #Root.IsWideLayout}">
+
+                                <!-- 专辑 -->
+                                <TextBlock Grid.Column="0"
+                                           Width="{Binding #Root.AlbumColWidth}"
+                                           Text="{Binding Album}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource Theme.TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,24,0"/>
+
+                                <!-- SQ/HQ 徽章 + 采样率 -->
+                                <StackPanel Grid.Column="1"
+                                            Width="{Binding #Root.SpecColWidth}"
+                                            Orientation="Horizontal"
+                                            Spacing="6"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,16,0">
+                                    <Border Classes="qualityBadge"
+                                            Classes.sq="{Binding IsLossless}"
+                                            IsVisible="{Binding HasQualityBadge}">
+                                        <TextBlock Text="{Binding QualityBadge}"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding SampleRateText}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- 时长 -->
+                            <TextBlock Grid.Column="4"
+                                       Text="{Binding DurationText}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource Theme.TextMuted}"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+    </Grid>
+</UserControl>

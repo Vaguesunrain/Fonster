@@ -1,0 +1,166 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ================= 导航栏 ================= -->
+    <system:String x:Key="Nav.Songs">单曲</system:String>
+    <system:String x:Key="Nav.Artists">歌手</system:String>
+    <system:String x:Key="Nav.Collections">歌单</system:String>
+    <system:String x:Key="Nav.Albums">专辑</system:String>
+    <system:String x:Key="Nav.Folders">文件夹</system:String>
+
+    <!-- ================= 通用与底部操作 ================= -->
+    <system:String x:Key="Action.Setting">设置</system:String>
+    <system:String x:Key="Action.Minimize">最小化</system:String>
+    <system:String x:Key="Action.Maximize">最大化 / 还原</system:String>
+    <system:String x:Key="Action.Close">关闭</system:String>
+    <system:String x:Key="Action.Done">完成</system:String>
+    <system:String x:Key="Action.SelectImage">导入图片</system:String>
+    <system:String x:Key="Action.Clear">恢复纯色</system:String>
+    <system:String x:Key="Action.Reset">重置</system:String>
+    <system:String x:Key="Action.Cancel">取消</system:String>
+    <system:String x:Key="Action.Create">创建</system:String>
+    <system:String x:Key="Action.ConfirmDelete">确认删除</system:String>
+    <system:String x:Key="Action.PlaySequential">顺序播放</system:String>
+    <system:String x:Key="Action.PlaySequentialTip">当前页面所有歌曲</system:String>
+    <system:String x:Key="Action.PlayShuffle">随机播放</system:String>
+    <system:String x:Key="Action.PlayShuffleTip">随机播放当前页面所有歌曲</system:String>
+    <system:String x:Key="Equalizer.Title">均衡器</system:String>
+    <system:String x:Key="Equalizer.Enable">启用均衡器</system:String>
+    <system:String x:Key="Equalizer.Reset">重置</system:String>
+    <system:String x:Key="Equalizer.ApplyError">音频引擎未能应用均衡器设置。</system:String>
+
+    <!-- ================= 设置页面 ================= -->
+    <system:String x:Key="Setting.Title">设置</system:String>
+    <system:String x:Key="Setting.Section.Library">曲库</system:String>
+    <system:String x:Key="Songs.Hide">加入隐藏</system:String>
+    <system:String x:Key="HiddenSongs.Title">隐藏曲目列表</system:String>
+    <system:String x:Key="HiddenSongs.Restore">恢复</system:String>
+    <system:String x:Key="HiddenSongs.Empty">暂无隐藏曲目</system:String>
+    <system:String x:Key="HiddenSongs.SaveError">无法保存隐藏曲目列表，请重试。</system:String>
+    <system:String x:Key="Setting.Section.Appearance">外观与氛围</system:String>
+    <system:String x:Key="Setting.Wallpaper">背景壁纸</system:String>
+    <system:String x:Key="Setting.WallpaperDesc">图片将笼罩在北欧海雾中，仅透出色彩氛围</system:String>
+    <system:String x:Key="Setting.MistOpacity">海雾浓度</system:String>
+    <system:String x:Key="Setting.MistOpacityDesc">调节薄雾厚度，往左色彩更鲜明，往右雾气更浓郁</system:String>
+    <system:String x:Key="Setting.Section.Playback">播放</system:String>
+    <system:String x:Key="Setting.Crossfade">淡入淡出过渡</system:String>
+    <system:String x:Key="Setting.CrossfadeDesc">曲目切换时平滑淡入淡出</system:String>
+    <system:String x:Key="Setting.Section.Language">语言 / LANGUAGE</system:String>
+    <system:String x:Key="Setting.AppLanguage">界面语言</system:String>
+    <system:String x:Key="Setting.Section.About">关于</system:String>
+    <system:String x:Key="Setting.AboutDesc">Fonster v0.1 欢迎使用，如有问题请联系rsun3506@gmail.com</system:String>
+
+    <!-- ================= 文件夹页面 ================= -->
+    <system:String x:Key="Folders.AddFolder">添加文件夹</system:String>
+    <system:String x:Key="Folders.AddHint">扫描本地音频并生成索引</system:String>
+    <system:String x:Key="Folders.SongsUnit">首曲目</system:String>
+    <system:String x:Key="Folders.Scanning">正在扫描本地音频...</system:String>
+    <system:String x:Key="Folders.RemoveTooltip">移除该文件夹索引</system:String>
+    <system:String x:Key="Folders.RescanTooltip">重新扫描</system:String>
+
+    <!-- ================= 单曲页面 ================= -->
+    <system:String x:Key="Songs.Col.Title">曲目</system:String>
+    <system:String x:Key="Songs.Col.Artist">歌手</system:String>
+    <system:String x:Key="Songs.Col.Album">专辑</system:String>
+    <system:String x:Key="Songs.Col.Spec">规格</system:String>
+    <system:String x:Key="Songs.Col.Duration">时长</system:String>
+    <system:String x:Key="Songs.SearchPlaceholder">搜索曲目、歌手或专辑...</system:String>
+    <system:String x:Key="Songs.TotalUnit">首</system:String>
+    <system:String x:Key="Songs.EmptyHint">暂无曲目索引，请前往「文件夹」添加本地音乐目录</system:String>
+
+    <!-- ================= 歌手页面 ================= -->
+    <system:String x:Key="Artists.SongsUnit">首曲目</system:String>
+    <system:String x:Key="Artists.BackToList">返回歌手</system:String>
+    <system:String x:Key="Artists.EmptyHint">暂无歌手索引，请前往「文件夹」添加本地音乐</system:String>
+
+    <!-- ================= 专辑页面 ================= -->
+    <system:String x:Key="Albums.ShowcaseTitle">专辑鉴赏</system:String>
+    <system:String x:Key="Albums.DrawerTitle">全部专辑</system:String>
+    <system:String x:Key="Albums.SongsUnit">首曲目</system:String>
+    <system:String x:Key="Albums.BackToList">返回专辑</system:String>
+    <system:String x:Key="Albums.EmptyHint">暂无专辑索引，请前往「文件夹」添加本地音乐</system:String>
+
+    <!-- ================= 歌单页面 ================= -->
+    <system:String x:Key="Collections.New">新建歌单</system:String>
+    <system:String x:Key="Collections.Favorites">喜欢的歌曲</system:String>
+    <system:String x:Key="Collections.EmptyFavoritesHint">播放时点击爱心，即可收藏歌曲。</system:String>
+    <system:String x:Key="Collections.CountUnit">个歌单</system:String>
+    <system:String x:Key="Collections.SongsUnit">首曲目</system:String>
+    <system:String x:Key="Collections.BackToList">返回歌单</system:String>
+    <system:String x:Key="Collections.EmptyHint">还没有创建歌单，点击右上角「新建歌单」开始整理你的音乐收藏</system:String>
+    <system:String x:Key="Collections.NoDescription">暂无描述，进入歌单可随时编辑...</system:String>
+    <system:String x:Key="Collections.DescriptionPlaceholder">写一段关于这个歌单的描述或心情...</system:String>
+    <system:String x:Key="Collections.NamePlaceholder">输入歌单名称</system:String>
+    <system:String x:Key="Collections.CreateTitle">新建歌单</system:String>
+    <system:String x:Key="Collections.NameLabel">歌单名称</system:String>
+    <system:String x:Key="Collections.DescLabel">描述（可选）</system:String>
+    <system:String x:Key="Collections.AddSongs">添加歌曲</system:String>
+    <system:String x:Key="Collections.RemoveSongTooltip">从歌单移除</system:String>
+    <system:String x:Key="Collections.Delete">删除歌单</system:String>
+    <system:String x:Key="Collections.DeleteConfirmTitle">确认删除歌单</system:String>
+    <system:String x:Key="Collections.DeleteConfirmHint">此操作仅删除歌单索引，不会删除你的本地音频文件，且无法撤销。</system:String>
+    <system:String x:Key="Collections.PickerTitle">从本地曲库添加歌曲</system:String>
+    <system:String x:Key="Collections.PickerSearch">搜索歌名、歌手或专辑...</system:String>
+    <system:String x:Key="Collections.Added">已添加</system:String>
+    <system:String x:Key="Collections.Add">添加</system:String>
+    <system:String x:Key="Collections.EmptySongsHint">歌单还是空的，点击右上角「添加歌曲」挑选曲目</system:String>
+
+    <!-- ================= 播放卡 & 队列 ================= -->
+    <system:String x:Key="Player.NoTrack">暂无播放</system:String>
+    <system:String x:Key="Player.NoTrackSub">从左侧选择曲目，或点击左下角顺序/随机播放</system:String>
+    <system:String x:Key="Player.NoLyrics">纯音乐 · 暂无歌词</system:String>
+    <system:String x:Key="Player.PreviousTip">上一曲</system:String>
+    <system:String x:Key="Player.PlayPauseTip">播放 / 暂停</system:String>
+    <system:String x:Key="Player.NextTip">下一曲</system:String>
+    <system:String x:Key="Player.QueueTip">播放队列</system:String>
+    <system:String x:Key="Player.ShuffleTip">随机播放</system:String>
+    <system:String x:Key="Player.LoopListTip">列表循环</system:String>
+    <system:String x:Key="Player.LoopSingleTip">单曲循环</system:String>
+    <system:String x:Key="Player.LoopOrderTip">顺序播放</system:String>
+    <system:String x:Key="Player.FavoriteTip">喜欢 / 取消喜欢</system:String>
+    <system:String x:Key="Player.QueueTitle">播放队列</system:String>
+    <system:String x:Key="Player.QueueClear">清空</system:String>
+    <system:String x:Key="Player.QueueEmpty">当前播放队列为空</system:String>
+    <system:String x:Key="Setting.CardStyle">播放卡片样式</system:String>
+    <system:String x:Key="Setting.CardStyleDesc">选择悬浮卡片、无界分栏或完全无界</system:String>
+    <system:String x:Key="Setting.CardStyle.Card">悬浮卡片</system:String>
+    <system:String x:Key="Setting.CardStyle.Borderless">无界分栏</system:String>
+    <system:String x:Key="Setting.CardStyle.Frameless">完全无界</system:String>
+
+    <system:String x:Key="Setting.DynamicMist">动态封面取色</system:String>
+    <system:String x:Key="Setting.DynamicMistDesc">提取当前曲目封面色彩，在 1.5 秒内线性融入海雾背景</system:String>
+    <system:String x:Key="Setting.DynamicMistIntensity">色彩影响程度</system:String>
+    <system:String x:Key="Setting.NightMode">夜间极光模式</system:String>
+    <system:String x:Key="Setting.NightModeDesc">切换至深邃北欧极夜，动态取色将化为夜空极光</system:String>
+    <!-- ================= 沉浸式窗口 ================= -->
+    <system:String x:Key="Action.ImmersiveTip">沉浸式窗口</system:String>
+    <system:String x:Key="Action.Back">返回</system:String>
+    <system:String x:Key="Setting.Section.Immersive">沉浸式窗口</system:String>
+    <system:String x:Key="Setting.GlassMode">玻璃底色</system:String>
+    <system:String x:Key="Setting.GlassMode.Follow">跟随白/夜</system:String>
+    <system:String x:Key="Setting.GlassMode.White">白色玻璃</system:String>
+    <system:String x:Key="Setting.GlassMode.Black">黑色玻璃</system:String>
+    <system:String x:Key="Setting.GlassAlpha">玻璃透明度</system:String>
+    <system:String x:Key="Setting.ImmersiveOscilloscope">显示音频示波器</system:String>
+    <system:String x:Key="Setting.ImmersiveVisualizationMode">音频图类型</system:String>
+    <system:String x:Key="Setting.Visualization.Waveform">音频波形</system:String>
+    <system:String x:Key="Setting.Visualization.Spectrum">FFT 频谱</system:String>
+    <!-- ================= 任务栏歌词 ================= -->
+    <system:String x:Key="Setting.Section.TaskbarLyrics">任务栏歌词</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsEnable">启用任务栏歌词</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsEnableDesc">在 Windows 任务栏显示同步歌词并随动态取色推进</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsStyle">背景过渡样式</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsStyle.FadeRight">由实渐隐</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsStyle.Center">两端透明</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsTheme">歌词主题色</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsTheme.Follow">跟随白/夜</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsTheme.White">白雾</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsTheme.Night">夜晚</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsPos">任务栏水平位置</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsAlign">歌词对齐</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsAlign.Center">居中</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsAlign.Left">居左</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsFontSize">歌词字号</system:String>
+    <system:String x:Key="Setting.TaskbarLyricsWidth">歌词栏宽度</system:String>
+</ResourceDictionary>

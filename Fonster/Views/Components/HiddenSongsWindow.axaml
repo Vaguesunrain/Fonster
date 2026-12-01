@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="using:Fonster.Services"
+        x:Class="Fonster.Views.Components.HiddenSongsWindow"
+        x:DataType="services:MusicLibraryService"
+        Title="{DynamicResource HiddenSongs.Title}"
+        Width="480" Height="380"
+        MinWidth="350" MinHeight="250"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Theme.ModalSurface}">
+    <Grid RowDefinitions="*, Auto, Auto" Margin="24" RowSpacing="12">
+        <ListBox ItemsSource="{Binding HiddenSongs}"
+                 IsVisible="{Binding HiddenSongs.Count}"
+                 Background="Transparent"
+                 Padding="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="services:HiddenSongItem">
+                    <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,0,0,1" Padding="0,8">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="3" VerticalAlignment="Center" ToolTip.Tip="{Binding FilePath}">
+                                <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource Theme.TextPrimary}"/>
+                                <TextBlock Text="{Binding Artist}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource Theme.TextSecondary}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="{DynamicResource HiddenSongs.Restore}"
+                                    Tag="{Binding}" Click="OnRestoreClick" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock IsVisible="{Binding !HiddenSongs.Count}" Text="{DynamicResource HiddenSongs.Empty}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="{DynamicResource Theme.TextMuted}"/>
+        <TextBlock Grid.Row="1" x:Name="SaveError" IsVisible="False"
+                   Text="{DynamicResource HiddenSongs.SaveError}" TextWrapping="Wrap"
+                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+        <Button Grid.Row="2" Content="{DynamicResource Action.Done}" Click="OnDoneClick"
+                HorizontalAlignment="Right" IsCancel="True"/>
+    </Grid>
+</Window>

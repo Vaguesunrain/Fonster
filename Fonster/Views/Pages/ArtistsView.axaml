@@ -1,0 +1,239 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Pages"
+             x:Class="Fonster.Views.Pages.ArtistsView"
+             x:DataType="vm:ArtistsViewModel"
+             Background="Transparent">
+
+    <UserControl.Styles>
+        <!-- 歌手卡片：完全透明无边框，悬停加深透明度 -->
+        <Style Selector="Button.artistTile">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Opacity" Value="0.90"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.artistTile:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.artistTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.artistTile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- 极简返回按钮 -->
+        <Style Selector="Button.backBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,4"/>
+            <Setter Property="Opacity" Value="0.68"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.backBtn:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.backBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.backBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+
+        <!-- ================= 视图 A：歌手圆形肖像网格 ================= -->
+        <Grid IsVisible="{Binding !IsArtistSelected}">
+
+            <TextBlock Text="{DynamicResource Artists.EmptyHint}"
+                       IsVisible="{Binding IsEmpty}"
+                       FontSize="12"
+                       Foreground="{DynamicResource Theme.TextMuted}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+
+            <ListBox Classes="virtualGrid"
+                     ItemsSource="{Binding ArtistRows}"
+                     IsVisible="{Binding !IsEmpty}"
+                     Margin="0,8,0,0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ArtistRow">
+                        <ItemsControl ItemsSource="{Binding}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ArtistItem">
+                            <Button Classes="artistTile"
+                                    Width="128"
+                                    Margin="0,0,28,32"
+                                    Tag="{Binding}"
+                                    Click="OnArtistTileClick">
+
+                                <StackPanel HorizontalAlignment="Center" Spacing="10">
+
+                                    <!-- 圆形肖像容器 -->
+                                    <Grid Width="92" Height="92" HorizontalAlignment="Center">
+                                        <!-- 无封面时的北欧首字母圆环 -->
+                                        <Ellipse Fill="{DynamicResource Theme.TileSurface}"
+                                                 Stroke="{DynamicResource Theme.LineHairline}"
+                                                 StrokeThickness="1"/>
+                                        <TextBlock Text="{Binding Initial}"
+                                                   IsVisible="{Binding !HasPortrait}"
+                                                   FontSize="26"
+                                                   FontWeight="Light"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+
+                                        <!-- 有封面时用 ImageBrush 完美裁成正圆 -->
+                                        <Ellipse IsVisible="{Binding HasPortrait}">
+                                            <Ellipse.Fill>
+                                                <ImageBrush Source="{Binding Portrait}" Stretch="UniformToFill"/>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+
+                                        <!-- 外圈发丝级描边 -->
+                                        <Ellipse Stroke="{DynamicResource Theme.LineHairline}"
+                                                 StrokeThickness="1"
+                                                 IsHitTestVisible="False"/>
+                                    </Grid>
+
+                                    <!-- 歌手名 -->
+                                    <TextBlock Text="{Binding Name}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource Theme.TextPrimary}"
+                                               HorizontalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="122"/>
+
+                                    <!-- 歌曲数量 -->
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="4"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,-6,0,0">
+                                        <TextBlock Text="{Binding SongCount}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                        <TextBlock Text="{DynamicResource Artists.SongsUnit}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource Theme.TextMuted}"/>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- ================= 视图 B：歌手具体歌曲页（复用 SongsView） ================= -->
+        <Grid RowDefinitions="Auto, *"
+              IsVisible="{Binding IsArtistSelected}">
+
+            <!-- 顶部：返回上一级 + 歌手小圆形肖像与名称 -->
+            <StackPanel Grid.Row="0" Spacing="16" Margin="0,0,0,18">
+
+                <!-- 返回上一级按钮 -->
+                <Button Classes="backBtn"
+                        Command="{Binding BackToArtistsCommand}"
+                        HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Path Width="14" Height="14"
+                              Data="M 9,3 L 4,7 L 9,11"
+                              Stroke="{DynamicResource Theme.TextPrimary}"
+                              StrokeThickness="1.3"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Artists.BackToList}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- 歌手信息头部 -->
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16"
+                            DataContext="{Binding SelectedArtist}"
+                            x:DataType="vm:ArtistItem">
+
+                    <!-- 迷你圆形肖像 -->
+                    <Grid Width="48" Height="48">
+                        <Ellipse Fill="{DynamicResource Theme.TileSurface}"
+                                 Stroke="{DynamicResource Theme.LineHairline}"
+                                 StrokeThickness="1"/>
+                        <TextBlock Text="{Binding Initial}"
+                                   IsVisible="{Binding !HasPortrait}"
+                                   FontSize="16"
+                                   FontWeight="Light"
+                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                        <Ellipse IsVisible="{Binding HasPortrait}">
+                            <Ellipse.Fill>
+                                <ImageBrush Source="{Binding Portrait}" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <Ellipse Stroke="{DynamicResource Theme.LineHairline}"
+                                 StrokeThickness="1"
+                                 IsHitTestVisible="False"/>
+                    </Grid>
+
+                    <StackPanel VerticalAlignment="Center" Spacing="3">
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="20"
+                                   FontWeight="Light"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding SongCount}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"/>
+                            <TextBlock Text="{DynamicResource Artists.SongsUnit}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource Theme.TextMuted}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 直接嵌入并复用 SongsView -->
+            <ContentControl Grid.Row="1" Content="{Binding ArtistSongs}"/>
+
+        </Grid>
+
+    </Grid>
+</UserControl>

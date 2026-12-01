@@ -1,0 +1,64 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Fonster</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\fonster.ico</ApplicationIcon>
+  </PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+		<CopyDebugSymbolFilesFromPackages>false</CopyDebugSymbolFilesFromPackages>
+	</PropertyGroup>
+
+	<Target Name="RemovePackageNativePdbs"
+			AfterTargets="ResolvePackageAssets"
+			Condition="'$(Configuration)' == 'Release'">
+		<ItemGroup>
+			<RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Extension)' == '.pdb'" />
+			<NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(Extension)' == '.pdb'" />
+
+		</ItemGroup>
+	</Target>
+	<Target Name="RemoveAngleDll" AfterTargets="ComputeFilesToPublish">
+		<ItemGroup>
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+								   Condition="'%(Filename)%(Extension)' == 'av_libglesv2.dll'" />
+		</ItemGroup>
+	</Target>
+  <ItemGroup>
+    <Folder Include="Models\" />
+    <AvaloniaResource Include="Assets\**" />
+    <Folder Include="Libs\" />
+  </ItemGroup>
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) OR $(TargetFramework.Contains('windows'))">
+		<DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) AND !$(TargetFramework.Contains('windows'))">
+		<AvaloniaXaml Remove="Views\Components\TaskbarLyricsWindow.axaml" />
+		<Compile Remove="Views\Components\TaskbarLyricsWindow.axaml.cs" />
+		<Compile Remove="Services\TaskbarLyricsService.cs" />
+	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <!-- Ship the compact libmpv build beside the executable for native loading. -->
+  <ItemGroup>
+    <None Update="Libs\libmpv-2.dll;Libs\LICENSE.LGPL;Libs\mpv-Copyright.txt;Libs\FFmpeg-COPYING.LGPLv2.1;Libs\libplacebo-LICENSE"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>
