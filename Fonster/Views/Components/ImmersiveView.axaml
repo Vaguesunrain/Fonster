@@ -1,0 +1,540 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Components"
+             xmlns:services="using:Fonster.Services"
+             xmlns:components="using:Fonster.Views.Components"
+             x:Class="Fonster.Views.Components.ImmersiveView"
+             x:Name="Root"
+             x:DataType="vm:ImmersiveViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Panel.immersiveScope">
+            <Setter Property="TextElement.Foreground" Value="#F2F4F6"/>
+        </Style>
+        <Style Selector="Panel.immersiveScope.darkText">
+            <Setter Property="TextElement.Foreground" Value="#181D22"/>
+        </Style>
+
+        <Style Selector="ListBox.lyricsList">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.lyricsList ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="ListBox.lyricsList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.lyricsList ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Button.immIcon">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Opacity" Value="0.72"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.immIcon:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.immIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.immIcon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Button.immPlaySquare">
+            <Setter Property="Background" Value="#EDF2F5"/>
+            <Setter Property="Foreground" Value="#121820"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Panel.darkText Button.immPlaySquare">
+            <Setter Property="Background" Value="#1E2428"/>
+            <Setter Property="Foreground" Value="#FAFAF8"/>
+        </Style>
+        <Style Selector="Button.immPlaySquare:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.86"/>
+        </Style>
+
+        <Style Selector="Slider.immProgress">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Track Name="PART_Track"
+                           Orientation="Horizontal"
+                           Minimum="{TemplateBinding Minimum}"
+                           Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="18">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" Height="18">
+                                            <Border Height="2" Background="#E6FFFFFF" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="18">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" Height="18">
+                                            <Border Height="1.5" Background="#36FFFFFF" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Track.Thumb>
+                            <Thumb Width="8" Height="8">
+                                <Thumb.Template>
+                                    <ControlTemplate>
+                                        <Border Width="8" Height="8" Background="#FFFFFF" CornerRadius="1"/>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Panel.darkText Slider.immProgress">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Track Name="PART_Track"
+                           Orientation="Horizontal"
+                           Minimum="{TemplateBinding Minimum}"
+                           Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="18">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" Height="18">
+                                            <Border Height="2" Background="#1E2428" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="18">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" Height="18">
+                                            <Border Height="1.5" Background="#28000000" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Track.Thumb>
+                            <Thumb Width="8" Height="8">
+                                <Thumb.Template>
+                                    <ControlTemplate>
+                                        <Border Width="8" Height="8" Background="#1E2428" CornerRadius="1"/>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <!-- 右侧滑出队列抽屉动画 -->
+        <Style Selector="components|ImmersiveQueueView.slideDrawer">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransform" Value="translateX(400px)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.22"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="components|ImmersiveQueueView.slideDrawer.open">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="translateX(0px)"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ClipToBounds="True">
+        <!-- 1. 底层通透壁纸：Margin="-4" 彻底消除高 DPI 缩放下四边可能出现的 1px 白边 -->
+        <Border Background="{DynamicResource Theme.WindowBg}"/>
+        <Image Source="{Binding Wallpaper.ImmersiveWallpaper}"
+               Stretch="UniformToFill"
+               Margin="-4"
+               IsVisible="{Binding Wallpaper.ImmersiveWallpaper, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+        <!-- 2. 可调黑/白玻璃 -->
+        <Border Background="{Binding Wallpaper.ImmersiveGlassBrush}"/>
+
+        <!-- 3. 沉浸式前景布局（外层透明 Border 承接全窗空白拖动） -->
+        <Panel Classes="immersiveScope" Classes.darkText="{Binding Wallpaper.ImmersiveUsesDarkText}">
+            <Border Padding="44,28,44,24"
+                    Background="Transparent"
+                    PointerPressed="OnWindowDragPointerPressed">
+
+                <Grid RowDefinitions="Auto, *, Auto, Auto">
+
+                    <!-- 第 0 行：仅左上角返回图标，右上留空呼吸 -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <Button Classes="immIcon"
+                                HorizontalAlignment="Left"
+                                Command="{Binding CloseCommand}"
+                                ToolTip.Tip="{DynamicResource Action.Back}">
+                            <Path Width="14" Height="14"
+                                  Data="M 9,2 L 3,7 L 9,12"
+                                  Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"
+                                  StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- 第 1 行：左侧有限宽高的多行歌词区（隐藏滚动条消除中间竖线） -->
+                     <Grid Grid.Row="1" Margin="0,0,0,22">
+                        <Grid Width="{Binding #Root.LyricsBoxWidth}"
+                              Height="{Binding #Root.LyricsBoxMaxHeight}"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center">
+
+                            <ScrollViewer x:Name="LyricsScrollViewer"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          IsVisible="{Binding Player.HasSyncedLyrics}">
+                                <!-- 上下边缘柔光渐隐，突出正中间高亮歌词 -->
+                                <ScrollViewer.OpacityMask>
+                                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                        <GradientStop Color="#00000000" Offset="0.00"/>
+                                        <GradientStop Color="#FFFFFFFF" Offset="0.18"/>
+                                        <GradientStop Color="#FFFFFFFF" Offset="0.82"/>
+                                        <GradientStop Color="#00000000" Offset="1.00"/>
+                                    </LinearGradientBrush>
+                                </ScrollViewer.OpacityMask>
+
+                                <StackPanel x:Name="LyricsContentPanel">
+                                    <!-- 顶部半高留白：确保第一句也能停在正中间 -->
+                                    <Border Height="{Binding #Root.LyricsHalfHeight}"/>
+
+                                    <ItemsControl x:Name="LyricsItemsControl"
+                                                  ItemsSource="{Binding Player.LyricsLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="services:LyricLine">
+                                                <Panel Background="Transparent"
+                                                       Cursor="Hand"
+                                                       Margin="0,7"
+                                                       Tag="{Binding}"
+                                                       Tapped="OnLyricItemTapped">
+                                                    <TextBlock Text="{Binding Text}"
+                                                               IsVisible="{Binding !IsActive}"
+                                                               FontSize="{Binding #Root.LyricFontSize}"
+                                                               Opacity="0.46"
+                                                               TextWrapping="Wrap"
+                                                               Foreground="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"/>
+                                                    <TextBlock Text="{Binding Text}"
+                                                               IsVisible="{Binding IsActive}"
+                                                               FontFamily="Georgia, Times New Roman, SimSun"
+                                                               FontStyle="Italic"
+                                                               FontSize="{Binding #Root.ActiveLyricFontSize}"
+                                                               Opacity="1.0"
+                                                               TextWrapping="Wrap"
+                                                               Foreground="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"/>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- 底部半高留白：确保最后一句也能停在正中间 -->
+                                    <Border Height="{Binding #Root.LyricsHalfHeight}"/>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <TextBlock Text="{DynamicResource Player.NoLyrics}"
+                                       IsVisible="{Binding !Player.HasSyncedLyrics}"
+                                       FontFamily="Georgia, Times New Roman, SimSun"
+                                       FontStyle="Italic"
+                                       FontSize="{Binding #Root.LyricFontSize}"
+                                       Opacity="0.55"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Grid>
+                    <!-- 第 2 行：歌曲方形图片（弹性放大） + 右侧歌名/歌手专辑/规格（字体弹性放大） -->
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,24">
+
+                        <Border Grid.Column="0"
+                                Width="{Binding #Root.CoverSize}"
+                                Height="{Binding #Root.CoverSize}"
+                                CornerRadius="3"
+                                Padding="5"
+                                Background="{DynamicResource Theme.ModalSurface}"
+                                BorderBrush="{DynamicResource Theme.LineHairline}"
+                                BorderThickness="1"
+                                BoxShadow="0 12 30 0 #26000000"
+                                Margin="0,0,28,0">
+                            <Grid>
+                                <Border Background="{DynamicResource Theme.TileSurface}" IsVisible="{Binding !Player.HasCover}">
+                                    <Viewbox Margin="24">
+                                        <Ellipse Width="74" Height="74" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                    </Viewbox>
+                                </Border>
+                                <Image Source="{Binding Player.CurrentCover}"
+                                       IsVisible="{Binding Player.HasCover}"
+                                       Stretch="UniformToFill"/>
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="9">
+                            <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Player.CurrentSong.Title}"
+                                           IsVisible="{Binding Player.HasCurrentSong}"
+                                           FontFamily="Georgia, Times New Roman, SimSun"
+                                           FontStyle="Italic"
+                                           FontSize="{Binding #Root.TitleFontSize}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{DynamicResource Player.NoTrack}"
+                                           IsVisible="{Binding !Player.HasCurrentSong}"
+                                           FontFamily="Georgia, Times New Roman, SimSun"
+                                           FontStyle="Italic"
+                                           FontSize="{Binding #Root.TitleFontSize}"
+                                           Opacity="0.6"/>
+
+                                <Button Grid.Column="1" Classes="immIcon" Margin="12,0,0,0"
+                                        Width="30" Height="30"
+                                        IsVisible="{Binding Player.HasCurrentSong}"
+                                        Command="{Binding ToggleFavoriteCommand}"
+                                        VerticalAlignment="Center">
+                                    <Viewbox Width="18" Height="18">
+                                        <Canvas Width="24" Height="24">
+                                            <Path IsVisible="{Binding !Player.IsCurrentFavorite}"
+                                                  Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"
+                                                  StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            <Path IsVisible="{Binding Player.IsCurrentFavorite}"
+                                                  Fill="{DynamicResource Theme.Danger}" Stroke="{DynamicResource Theme.Danger}" StrokeThickness="1.5"
+                                                  Data="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{Binding Player.ArtistAlbumText}"
+                                       IsVisible="{Binding Player.HasCurrentSong}"
+                                       FontSize="{Binding #Root.MetaFontSize}"
+                                       Opacity="0.78"
+                                       TextTrimming="CharacterEllipsis"/>
+
+                            <Border HorizontalAlignment="Left"
+                                    BorderBrush="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"
+                                    Opacity="0.68"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    Padding="8,2.5"
+                                    IsVisible="{Binding Player.HasSpecSummary}">
+                                <TextBlock Text="{Binding Player.ExpandedSpecText}"
+                                           FontFamily="Consolas, Menlo, Courier New"
+                                           FontSize="{Binding #Root.SpecFontSize}"
+                                           LetterSpacing="1.2"/>
+                            </Border>
+                        </StackPanel>
+
+                        <components:PlaybackOscilloscope x:Name="ImmOscilloscope"
+                                                         Grid.Column="2"
+                                                         IsVisible="{Binding Settings.ShowImmersiveOscilloscope}"
+                                                         Width="{Binding #Root.OscilloscopeWidth}"
+                                                         Height="{Binding #Root.OscilloscopeHeight}"
+                                                         VerticalAlignment="Bottom" Margin="24,0,0,0"
+                                                         IsHitTestVisible="False"
+                                                         Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"
+                                                         IsPlaying="{Binding Player.IsPlaying}"
+                                                         Mode="{Binding Settings.ImmersiveVisualizationMode}"
+                                                         CaptureEnabled="{Binding Settings.ShowImmersiveOscilloscope}"/>
+                    </Grid>
+
+                    <!-- 第 3 行：进度条 + 左侧集合的控制栏 + 右下角窗口放大缩小关闭 -->
+                    <StackPanel Grid.Row="3" Spacing="10">
+                        <Slider x:Name="ImmProgressSlider"
+                                Classes="immProgress"
+                                Minimum="0"
+                                Maximum="{Binding Player.Duration}"
+                                Value="{Binding Player.CurrentPosition, Mode=TwoWay}"
+                                IsEnabled="{Binding Player.HasCurrentSong}"/>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+
+                            <!-- 左下：控制栏按钮全部集合在左边 -->
+                            <!-- 左下：控制栏按钮全部集合在左边（随窗口放大，最大 150%） -->
+                            <StackPanel Grid.Column="0"
+                                        Orientation="Horizontal"
+                                        Spacing="{Binding #Root.CtrlSpacing}"
+                                        VerticalAlignment="Center">
+                                <Button Classes="immIcon"
+                                        Width="{Binding #Root.CtrlBtnSize}"
+                                        Height="{Binding #Root.CtrlBtnSize}"
+                                        Command="{Binding PreviousCommand}"
+                                        ToolTip.Tip="{DynamicResource Player.PreviousTip}">
+                                    <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M19 20L9 12l10-8v16z M5 19V5"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+
+                                <Button Classes="immPlaySquare"
+                                        Width="{Binding #Root.CtrlPlaySize}"
+                                        Height="{Binding #Root.CtrlPlaySize}"
+                                        Command="{Binding TogglePlayPauseCommand}"
+                                        ToolTip.Tip="{DynamicResource Player.PlayPauseTip}">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}" Margin="2,0,0,0" IsVisible="{Binding !Player.IsPlaying}">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Fill="{Binding $parent[Button].Foreground}" Data="M6 4l14 8-14 8V4z"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}" IsVisible="{Binding Player.IsPlaying}">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" StrokeLineCap="Round"
+                                                      Data="M8 5v14 M16 5v14"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Panel>
+                                </Button>
+
+                                <Button Classes="immIcon"
+                                        Width="{Binding #Root.CtrlBtnSize}"
+                                        Height="{Binding #Root.CtrlBtnSize}"
+                                        Command="{Binding NextCommand}"
+                                        ToolTip.Tip="{DynamicResource Player.NextTip}">
+                                    <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M5 4l10 8-10 8V4z M19 5v14"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+
+                                <Border Width="1" Height="16" Background="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" Opacity="0.22" VerticalAlignment="Center" Margin="4,0"/>
+
+                                <Button Classes="immIcon"
+                                        Width="{Binding #Root.CtrlBtnSize}"
+                                        Height="{Binding #Root.CtrlBtnSize}"
+                                        Command="{Binding ToggleShuffleCommand}"
+                                        ToolTip.Tip="{DynamicResource Player.ShuffleTip}">
+                                    <Grid Width="{Binding #Root.CtrlBtnSize}" Height="{Binding #Root.CtrlBtnSize}">
+                                        <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                      Data="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22 M18 2l4 4-4 4 M2 6h1.9c1.5 0 2.9.9 3.6 2.2 M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8 M18 14l4 4-4 4"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Ellipse Width="3" Height="3"
+                                                 Fill="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Bottom"
+                                                 Margin="0,0,0,2"
+                                                 IsVisible="{Binding Player.IsShuffle}"/>
+                                    </Grid>
+                                </Button>
+
+                                <Button Classes="immIcon"
+                                        Width="{Binding #Root.CtrlBtnSize}"
+                                        Height="{Binding #Root.CtrlBtnSize}"
+                                        Command="{Binding CycleLoopModeCommand}">
+                                    <Panel>
+                                        <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}" IsVisible="{Binding Player.IsListLoop}" ToolTip.Tip="{DynamicResource Player.LoopListTip}">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                      Data="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Grid IsVisible="{Binding Player.IsSingleLoop}" ToolTip.Tip="{DynamicResource Player.LoopSingleTip}">
+                                            <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                                                          Data="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"/>
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="1" FontSize="8" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}" IsVisible="{Binding Player.IsSequentialLoop}" ToolTip.Tip="{DynamicResource Player.LoopOrderTip}">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" Opacity="0.6"
+                                                      Data="M4 12h16 M15 7l5 5-5 5"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Panel>
+                                </Button>
+
+                                <Button Classes="immIcon"
+                                        Width="{Binding #Root.CtrlBtnSize}"
+                                        Height="{Binding #Root.CtrlBtnSize}"
+                                        Command="{Binding ToggleQueueCommand}"
+                                        ToolTip.Tip="{DynamicResource Player.QueueTip}">
+                                    <Viewbox Width="{Binding #Root.CtrlIconSize}" Height="{Binding #Root.CtrlIconSize}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.5" StrokeLineCap="Round"
+                                                  Data="M4 6h16 M4 12h16 M4 18h10"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+
+                                <!-- 紧邻按钮的时间显示 -->
+                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="6,0,0,0">
+                                    <TextBlock Text="{Binding Player.CurrentTimeText}" FontFamily="Consolas, Menlo, Courier New" FontSize="{Binding #Root.CtrlTimeFontSize}" Opacity="0.72"/>
+                                    <TextBlock Text="/" FontFamily="Consolas, Menlo, Courier New" FontSize="{Binding #Root.CtrlTimeFontSize}" Opacity="0.4"/>
+                                    <TextBlock Text="{Binding Player.TotalTimeText}" FontFamily="Consolas, Menlo, Courier New" FontSize="{Binding #Root.CtrlTimeFontSize}" Opacity="0.72"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- 右下：窗口最小化、最大化、关闭 -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Classes="immIcon" Width="32" Height="32" Click="OnMinimizeClick" ToolTip.Tip="{DynamicResource Action.Minimize}">
+                                    <Path Width="14" Height="14" Data="M 2,7 L 12,7" Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.3" StrokeLineCap="Round"/>
+                                </Button>
+                                <Button Classes="immIcon" Width="32" Height="32" Click="OnMaximizeClick" ToolTip.Tip="{DynamicResource Action.Maximize}">
+                                    <Path Width="14" Height="14" Data="M 2.5,2.5 L 11.5,2.5 L 11.5,11.5 L 2.5,11.5 Z" Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.3" StrokeJoin="Round"/>
+                                </Button>
+                                <Button Classes="immIcon" Width="32" Height="32" Click="OnCloseWindowClick" ToolTip.Tip="{DynamicResource Action.Close}">
+                                    <Path Width="14" Height="14" Data="M 3,3 L 11,11 M 11,3 L 3,11" Stroke="{Binding $parent[Panel.immersiveScope].(TextElement.Foreground)}" StrokeThickness="1.3" StrokeLineCap="Round"/>
+                                </Button>
+                            </StackPanel>
+
+                        </Grid>
+                    </StackPanel>
+
+                </Grid>
+            </Border>
+
+
+           
+            <!-- 点击抽屉外空白区域关闭队列 -->
+            <Border Background="#24000000"
+                    IsVisible="{Binding IsQueueOpen}"
+                    PointerPressed="OnQueueBackdropPressed"/>
+
+            <!-- 独立沉浸队列页：从屏幕右侧边缘平滑滑出 -->
+            <components:ImmersiveQueueView
+                Classes="slideDrawer"
+                Classes.open="{Binding IsQueueOpen}"
+                IsHitTestVisible="{Binding IsQueueOpen}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"/>
+        </Panel>
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,60 @@
+﻿<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Fonster.App"
+             xmlns:local="using:Fonster"
+             RequestedThemeVariant="Light">
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+
+                <!-- ================= 白天：北欧海雾 ================= -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="Theme.WindowBg" Color="#F6F6F3"/>
+                    <SolidColorBrush x:Key="Theme.TextPrimary" Color="#1A1A1A"/>
+                    <SolidColorBrush x:Key="Theme.TextSecondary" Color="#666660"/>
+                    <SolidColorBrush x:Key="Theme.TextMuted" Color="#8A8A84"/>
+                    <SolidColorBrush x:Key="Theme.LineHairline" Color="#18000000"/>
+                    <SolidColorBrush x:Key="Theme.LineStrong" Color="#2C2C2C"/>
+                    <SolidColorBrush x:Key="Theme.TileSurface" Color="#20FFFFFF"/>
+                    <SolidColorBrush x:Key="Theme.TileHover" Color="#38FFFFFF"/>
+                    <SolidColorBrush x:Key="Theme.CardSurface" Color="#AEF4F7F8"/>
+                    <SolidColorBrush x:Key="Theme.ModalSurface" Color="#FAFAF8"/>
+                    <SolidColorBrush x:Key="Theme.ModalBorder" Color="#DCDCD6"/>
+                    <SolidColorBrush x:Key="Theme.InverseBg" Color="#1E2428"/>
+                    <SolidColorBrush x:Key="Theme.InverseFg" Color="#FAFAF8"/>
+                    <SolidColorBrush x:Key="Theme.Danger" Color="#9B4A3E"/>
+                    <SolidColorBrush x:Key="Theme.BadgeSq" Color="#486657"/>
+                </ResourceDictionary>
+
+                <!-- ================= 夜晚：北欧极光 ================= -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Theme.WindowBg" Color="#080D14"/>
+                    <SolidColorBrush x:Key="Theme.TextPrimary" Color="#EDF2F5"/>
+                    <SolidColorBrush x:Key="Theme.TextSecondary" Color="#A4B0BA"/>
+                    <SolidColorBrush x:Key="Theme.TextMuted" Color="#6C7884"/>
+                    <SolidColorBrush x:Key="Theme.LineHairline" Color="#1FFFFFFF"/>
+                    <SolidColorBrush x:Key="Theme.LineStrong" Color="#D8E2EA"/>
+                    <SolidColorBrush x:Key="Theme.TileSurface" Color="#14FFFFFF"/>
+                    <SolidColorBrush x:Key="Theme.TileHover" Color="#24FFFFFF"/>
+                    <SolidColorBrush x:Key="Theme.CardSurface" Color="#9C0F1722"/>
+                    <SolidColorBrush x:Key="Theme.ModalSurface" Color="#131B24"/>
+                    <SolidColorBrush x:Key="Theme.ModalBorder" Color="#26FFFFFF"/>
+                    <SolidColorBrush x:Key="Theme.InverseBg" Color="#EBF1F5"/>
+                    <SolidColorBrush x:Key="Theme.InverseFg" Color="#10161E"/>
+                    <SolidColorBrush x:Key="Theme.Danger" Color="#D97364"/>
+                    <SolidColorBrush x:Key="Theme.BadgeSq" Color="#72B89A"/>
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+</Application>

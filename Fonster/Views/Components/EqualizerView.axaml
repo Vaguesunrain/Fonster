@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Components"
+             x:Class="Fonster.Views.Components.EqualizerView"
+             x:DataType="vm:EqualizerViewModel"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
+    </UserControl.KeyBindings>
+    <UserControl.Styles>
+        <Style Selector="Slider:not(:disabled) /template/ Thumb">
+            <Setter Property="Background" Value="{DynamicResource Theme.LineStrong}"/>
+        </Style>
+        <Style Selector="Slider:pointerover /template/ RepeatButton#PART_DecreaseButton, Slider:pressed /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Background" Value="{DynamicResource Theme.LineStrong}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource Theme.ModalSurface}"
+            BorderBrush="{DynamicResource Theme.ModalBorder}"
+            BorderThickness="1" CornerRadius="6" Padding="32,28"
+            BoxShadow="0 16 40 0 #20000000">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+                <TextBlock Text="{DynamicResource Equalizer.Title}"
+                           FontSize="14" FontWeight="Medium" LetterSpacing="2"
+                           Foreground="{DynamicResource Theme.TextPrimary}"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1" x:Name="CloseButton"
+                        Command="{Binding CloseCommand}"
+                        Background="Transparent" BorderThickness="0"
+                        Width="28" Height="28" Padding="0" Cursor="Hand"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        AutomationProperties.Name="{DynamicResource Action.Close}"
+                        ToolTip.Tip="{DynamicResource Action.Close}">
+                    <Path Width="12" Height="12" Data="M 1,1 L 11,11 M 11,1 L 1,11"
+                          Stroke="{DynamicResource Theme.TextSecondary}"
+                          StrokeThickness="1.3" StrokeLineCap="Round"/>
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" BorderBrush="{DynamicResource Theme.LineHairline}"
+                    BorderThickness="0,1,0,1" Padding="0,12" Margin="0,0,0,18">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Equalizer.Enable}" FontSize="13"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                   VerticalAlignment="Center"/>
+                        <ToggleSwitch IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                      OnContent="" OffContent="" VerticalAlignment="Center"
+                                      AutomationProperties.Name="{DynamicResource Equalizer.Enable}"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Content="{DynamicResource Equalizer.Reset}"
+                            Command="{Binding ResetCommand}"
+                            FontSize="12" Background="Transparent"
+                            Foreground="{DynamicResource Theme.TextSecondary}"
+                            BorderBrush="{DynamicResource Theme.LineHairline}"
+                            BorderThickness="1" CornerRadius="3" Padding="12,6"
+                            VerticalAlignment="Center" Cursor="Hand"/>
+                </Grid>
+            </Border>
+
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Bands}" IsEnabled="{Binding IsEnabled}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EqualizerBand">
+                        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                            <TextBlock Text="{Binding GainLabel}" FontSize="11"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       HorizontalAlignment="Center"/>
+                            <Slider Grid.Row="1" Orientation="Vertical" VerticalAlignment="Stretch"
+                                    Minimum="-12" Maximum="12" SmallChange="1" LargeChange="3"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding Gain, Mode=TwoWay}"
+                                    Foreground="{DynamicResource Theme.LineStrong}"
+                                    Background="{DynamicResource Theme.LineHairline}"
+                                    AutomationProperties.Name="{Binding Label}"
+                                    HorizontalAlignment="Center" Cursor="Hand"/>
+                            <TextBlock Grid.Row="2" Text="{Binding Label}" FontSize="10"
+                                       Foreground="{DynamicResource Theme.TextPrimary}"
+                                       HorizontalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Grid.Row="3" Text="{DynamicResource Equalizer.ApplyError}"
+                       IsVisible="{Binding HasApplyError}"
+                       FontSize="12" TextWrapping="Wrap" Margin="0,18,0,0"
+                       Foreground="{DynamicResource Theme.Danger}"/>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,621 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Pages"
+             xmlns:services="using:Fonster.Services"
+             xmlns:components="using:Fonster.Views.Components"
+             x:Class="Fonster.Views.Pages.CollectionsView"
+             x:DataType="vm:CollectionsViewModel"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <StreamGeometry x:Key="FavoritesHeart">M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z</StreamGeometry>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- 画册歌单条样式 -->
+        <Style Selector="Border.collectionCard">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineHairline}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.collectionCard:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileHover}"/>
+        </Style>
+        <Style Selector="Border.collectionCard Button.cardDeleteBtn">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.collectionCard:pointerover Button.cardDeleteBtn">
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+
+        <!-- 极简线框行动按钮 -->
+        <Style Selector="Button.nordicOutline">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineHairline}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nordicOutline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileSurface}"/>
+        </Style>
+
+        <!-- 极简纯文字按钮 -->
+        <Style Selector="Button.ghostBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4,4"/>
+            <Setter Property="Opacity" Value="0.72"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.ghostBtn:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.ghostBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- 详情页即时可编辑描述框 -->
+        <Style Selector="TextBox.editableDesc">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="0,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBox.editableDesc:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineHairline}"/>
+        </Style>
+        <Style Selector="TextBox.editableDesc:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineStrong}"/>
+        </Style>
+
+        <!-- 歌单内曲目条悬停显示移除按钮 -->
+        <Style Selector="Border.playlistRow">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.playlistRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileSurface}"/>
+        </Style>
+        <Style Selector="Border.playlistRow Button.removeSongBtn">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="Border.playlistRow:pointerover Button.removeSongBtn">
+            <Setter Property="Opacity" Value="0.78"/>
+        </Style>
+        <Style Selector="Grid.favorites Button.removeSongBtn">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+
+        <!-- 选歌按钮状态 -->
+        <Style Selector="Button.pickToggle">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineHairline}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.pickToggle.added">
+            <Setter Property="Background" Value="{DynamicResource Theme.InverseBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.InverseBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.InverseFg}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+
+        <!-- ================= 视图 A：歌单画册总览 ================= -->
+        <Grid RowDefinitions="Auto, *"
+              IsVisible="{Binding !IsCollectionOpened}">
+
+            <!-- 顶部：歌单总数 + 新建歌单按钮 -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,18">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Collections.Count}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                    <TextBlock Text="{DynamicResource Collections.CountUnit}" FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"/>
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Classes="nordicOutline"
+                        Command="{Binding OpenCreateDialogCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Path Width="11" Height="11"
+                              Data="M 5.5,1 L 5.5,10 M 1,5.5 L 10,5.5"
+                              Stroke="{DynamicResource Theme.TextPrimary}"
+                              StrokeThickness="1.3"
+                              StrokeLineCap="Round"/>
+                        <TextBlock Text="{DynamicResource Collections.New}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- 精选画册条列表 -->
+            <ScrollViewer Grid.Row="1"
+                          Background="Transparent"
+                          VerticalScrollBarVisibility="Auto">
+
+                <ItemsControl ItemsSource="{Binding Collections}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="services:CollectionItem">
+                            <Border Classes="collectionCard"
+                                    Margin="0,0,4,14"
+                                    Padding="16,14"
+                                    Tag="{Binding}"
+                                    PointerPressed="OnCollectionCardPressed">
+
+                                <Grid ColumnDefinitions="Auto, *, Auto">
+
+                                    <!-- 左侧：64x64 封面或极简编号画框 -->
+                                    <Grid Grid.Column="0" Width="64" Height="64" Margin="0,0,18,0">
+                                        <Border CornerRadius="3"
+                                                Background="{DynamicResource Theme.TileSurface}"
+                                                BorderBrush="{DynamicResource Theme.LineHairline}"
+                                                BorderThickness="1">
+                                            <TextBlock Text="{Binding IndexText}"
+                                                       IsVisible="{Binding ShowIndex}"
+                                                       FontSize="20"
+                                                       FontWeight="Light"
+                                                       LetterSpacing="1"
+                                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <Border CornerRadius="3" ClipToBounds="True" IsVisible="{Binding HasCover}">
+                                            <Image Source="{Binding Cover}" Stretch="UniformToFill"/>
+                                        </Border>
+                                        <Path IsVisible="{Binding IsFavorites}" Data="{StaticResource FavoritesHeart}"
+                                              Fill="{DynamicResource Theme.Danger}" Stretch="Uniform"
+                                              Width="28" Height="28"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Border CornerRadius="3"
+                                                BorderBrush="{DynamicResource Theme.LineHairline}"
+                                                BorderThickness="1"
+                                                IsHitTestVisible="False"/>
+                                    </Grid>
+
+                                    <!-- 中间：歌单名 + 描述摘要 + 曲目数 -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Name}"
+                                                   IsVisible="{Binding !IsFavorites}"
+                                                   FontSize="15"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+
+                                        <TextBlock Text="{DynamicResource Collections.Favorites}"
+                                                   IsVisible="{Binding IsFavorites}"
+                                                   FontSize="15"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+
+                                        <Panel IsVisible="{Binding !IsFavorites}">
+                                            <TextBlock Text="{Binding Description}"
+                                                       IsVisible="{Binding HasDescription}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1"/>
+
+                                            <TextBlock Text="{DynamicResource Collections.NoDescription}"
+                                                       IsVisible="{Binding !HasDescription}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource Theme.TextMuted}"/>
+                                        </Panel>
+
+                                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,2,0,0">
+                                            <TextBlock Text="{Binding SongCount}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                            <TextBlock Text="{DynamicResource Collections.SongsUnit}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- 右侧：悬停浮现删除图标 -->
+                                    <Button Grid.Column="2"
+                                            Classes="ghostBtn cardDeleteBtn"
+                                            IsVisible="{Binding !IsFavorites}"
+                                            Tag="{Binding}"
+                                            Click="OnDeleteCollectionClick"
+                                            VerticalAlignment="Center"
+                                            ToolTip.Tip="{DynamicResource Collections.Delete}">
+                                        <Viewbox Width="15" Height="15">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{DynamicResource Theme.Danger}"
+                                                      StrokeThickness="1.5"
+                                                      StrokeLineCap="Round"
+                                                      StrokeJoin="Round"
+                                                      Data="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Button>
+
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ================= 视图 B：歌单详情页（可编辑描述 + 添加/移除歌曲） ================= -->
+        <Grid RowDefinitions="Auto, *"
+              Classes.favorites="{Binding SelectedCollection.IsFavorites}"
+              IsVisible="{Binding IsCollectionOpened}">
+
+            <StackPanel Grid.Row="0" Spacing="16" Margin="0,0,0,18">
+
+                <!-- 顶栏：左返回，右添加歌曲 -->
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Grid.Column="0" Classes="ghostBtn" Command="{Binding BackToCollectionsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Path Width="14" Height="14"
+                                  Data="M 9,3 L 4,7 L 9,11"
+                                  Stroke="{DynamicResource Theme.TextPrimary}"
+                                  StrokeThickness="1.3"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"/>
+                            <TextBlock Text="{DynamicResource Collections.BackToList}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Theme.TextPrimary}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="2" Classes="nordicOutline" Command="{Binding OpenAddSongsCommand}"
+                            IsVisible="{Binding !SelectedCollection.IsFavorites}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Width="10" Height="10"
+                                  Data="M 5,1 L 5,9 M 1,5 L 9,5"
+                                  Stroke="{DynamicResource Theme.TextPrimary}"
+                                  StrokeThickness="1.3"
+                                  StrokeLineCap="Round"/>
+                            <TextBlock Text="{DynamicResource Collections.AddSongs}" FontSize="11.5"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- 歌单封面 + 标题 + 即时可编辑描述 -->
+                <Grid ColumnDefinitions="Auto, *">
+                    <Grid Grid.Column="0" Width="76" Height="76" Margin="0,0,18,0" VerticalAlignment="Top">
+                        <Border CornerRadius="4"
+                                Background="{DynamicResource Theme.TileSurface}"
+                                BorderBrush="{DynamicResource Theme.LineHairline}"
+                                BorderThickness="1">
+                            <TextBlock Text="{Binding SelectedCollection.IndexText}"
+                                       IsVisible="{Binding SelectedCollection.ShowIndex}"
+                                       FontSize="22"
+                                       FontWeight="Light"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <Border CornerRadius="4" ClipToBounds="True" IsVisible="{Binding SelectedCollection.HasCover}">
+                            <Image Source="{Binding SelectedCollection.Cover}" Stretch="UniformToFill"/>
+                        </Border>
+                        <Path IsVisible="{Binding SelectedCollection.IsFavorites}" Data="{StaticResource FavoritesHeart}"
+                              Fill="{DynamicResource Theme.Danger}" Stretch="Uniform"
+                              Width="34" Height="34"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border CornerRadius="4"
+                                BorderBrush="{DynamicResource Theme.LineHairline}"
+                                BorderThickness="1"
+                                IsHitTestVisible="False"/>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="{Binding SelectedCollection.Name}"
+                                   IsVisible="{Binding !SelectedCollection.IsFavorites}"
+                                   FontSize="21"
+                                   FontWeight="Light"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+
+                        <TextBlock Text="{DynamicResource Collections.Favorites}"
+                                   IsVisible="{Binding SelectedCollection.IsFavorites}"
+                                   FontSize="21"
+                                   FontWeight="Light"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+
+                        <TextBox Classes="editableDesc"
+                                 IsVisible="{Binding !SelectedCollection.IsFavorites}"
+                                 Text="{Binding EditableDescription}"
+                                 Watermark="{DynamicResource Collections.DescriptionPlaceholder}"
+                                 MaxHeight="68"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,2,0,0">
+                            <TextBlock Text="{Binding SelectedCollection.SongCount}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                            <TextBlock Text="{DynamicResource Collections.SongsUnit}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+            </StackPanel>
+
+            <!-- 歌单内空歌曲提示 -->
+            <Panel Grid.Row="1" IsVisible="{Binding IsSelectedCollectionEmpty}">
+                <TextBlock Text="{DynamicResource Collections.EmptySongsHint}"
+                           IsVisible="{Binding !SelectedCollection.IsFavorites}"
+                           FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource Collections.EmptyFavoritesHint}"
+                           IsVisible="{Binding SelectedCollection.IsFavorites}"
+                           FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Panel>
+
+            <!-- 歌单内曲目条列表 -->
+            <ScrollViewer Grid.Row="1"
+                          Background="Transparent"
+                          VerticalScrollBarVisibility="Auto"
+                          IsVisible="{Binding !IsSelectedCollectionEmpty}">
+
+                <ItemsControl ItemsSource="{Binding CollectionSongs}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="services:SongItem">
+                            <Border Classes="playlistRow"
+                                    components:SongContextMenu.Song="{Binding}"
+                                    BorderBrush="{DynamicResource Theme.LineHairline}"
+                                    BorderThickness="0,0,0,1"
+                                    Height="44"
+                                    Padding="4,0,6,0">
+                                <Grid ColumnDefinitions="32, *, 0.65*, 52, 32">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding IndexText}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Title}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource Theme.TextPrimary}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="4,0,12,0"/>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Artist}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextSecondary}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,12,0"/>
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding DurationText}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+
+                                    <Button Grid.Column="4"
+                                            Classes="ghostBtn removeSongBtn"
+                                            Tag="{Binding}"
+                                            Click="OnRemoveSongClick"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            ToolTip.Tip="{DynamicResource Collections.RemoveSongTooltip}">
+                                        <Path Width="10" Height="10"
+                                              Data="M 1,1 L 9,9 M 9,1 L 1,9"
+                                              Stroke="{DynamicResource Theme.Danger}"
+                                              StrokeThickness="1.3"
+                                              StrokeLineCap="Round"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ================= 浮层 1：新建歌单弹窗 ================= -->
+        <Grid IsVisible="{Binding IsCreateDialogOpen}">
+            <Border Background="#38000000" CornerRadius="4"/>
+            <Border Background="{DynamicResource Theme.ModalSurface}"
+                    BorderBrush="{DynamicResource Theme.ModalBorder}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="28,24"
+                    Width="380"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    BoxShadow="0 16 36 0 #26000000">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="{DynamicResource Collections.CreateTitle}"
+                               FontSize="14"
+                               LetterSpacing="1.5"
+                               Foreground="{DynamicResource Theme.TextPrimary}"/>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{DynamicResource Collections.NameLabel}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <TextBox Text="{Binding NewCollectionName}"
+                                 Watermark="{DynamicResource Collections.NamePlaceholder}"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{DynamicResource Collections.DescLabel}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <TextBox Text="{Binding NewCollectionDescription}"
+                                 Watermark="{DynamicResource Collections.DescriptionPlaceholder}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 Height="72"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+                        <Button Classes="nordicOutline"
+                                Content="{DynamicResource Action.Cancel}"
+                                Command="{Binding CancelCreateCommand}"/>
+                        <Button Content="{DynamicResource Action.Create}"
+                                Command="{Binding ConfirmCreateCommand}"
+                                Background="{DynamicResource Theme.InverseBg}"
+                                Foreground="{DynamicResource Theme.InverseFg}"
+                                FontSize="12"
+                                Padding="16,6"
+                                CornerRadius="3"
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ================= 浮层 2：删除歌单警告弹窗 ================= -->
+        <Grid IsVisible="{Binding IsDeleteDialogOpen}">
+            <Border Background="#40000000" CornerRadius="4"/>
+            <Border Background="{DynamicResource Theme.ModalSurface}"
+                    BorderBrush="{DynamicResource Theme.ModalBorder}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="28,24"
+                    Width="390"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    BoxShadow="0 16 36 0 #2C000000">
+                <StackPanel Spacing="14">
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Viewbox Width="18" Height="18">
+                            <Canvas Width="24" Height="24">
+                                <Path Stroke="{DynamicResource Theme.Danger}"
+                                      StrokeThickness="1.8"
+                                      StrokeLineCap="Round"
+                                      StrokeJoin="Round"
+                                      Data="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="{DynamicResource Collections.DeleteConfirmTitle}"
+                                   FontSize="14"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding PendingDeleteCollection.Name}"
+                               FontSize="15"
+                               Foreground="{DynamicResource Theme.Danger}"/>
+
+                    <TextBlock Text="{DynamicResource Collections.DeleteConfirmHint}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.TextSecondary}"
+                               TextWrapping="Wrap"
+                               LineHeight="19"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+                        <Button Classes="nordicOutline"
+                                Content="{DynamicResource Action.Cancel}"
+                                Command="{Binding CancelDeleteCommand}"/>
+                        <Button Content="{DynamicResource Action.ConfirmDelete}"
+                                Command="{Binding ConfirmDeleteCommand}"
+                                Background="{DynamicResource Theme.Danger}"
+                                Foreground="{DynamicResource Theme.InverseFg}"
+                                FontSize="12"
+                                Padding="16,6"
+                                CornerRadius="3"
+                                Cursor="Hand"/>
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ================= 浮层 3：从本地曲库挑选添加歌曲 ================= -->
+        <Grid IsVisible="{Binding IsAddSongsOpen}">
+            <Border Background="#40000000" CornerRadius="4"/>
+            <Border Background="{DynamicResource Theme.ModalSurface}"
+                    BorderBrush="{DynamicResource Theme.ModalBorder}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="24,20"
+                    MaxWidth="460"
+                    MaxHeight="440"
+                    Margin="16"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    BoxShadow="0 16 40 0 #2C000000">
+                <Grid RowDefinitions="Auto, Auto, *, Auto">
+
+                    <TextBlock Grid.Row="0"
+                               Text="{DynamicResource Collections.PickerTitle}"
+                               FontSize="13"
+                               LetterSpacing="1.2"
+                               Foreground="{DynamicResource Theme.TextPrimary}"
+                               Margin="0,0,0,12"/>
+
+                    <TextBox Grid.Row="1"
+                             Text="{Binding PickerSearchQuery}"
+                             Watermark="{DynamicResource Collections.PickerSearch}"
+                             FontSize="12"
+                             Margin="0,0,0,12"/>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding PickerCandidates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SongPickerItem">
+                                    <Border components:SongContextMenu.Song="{Binding Song}"
+                                            Background="Transparent"
+                                            BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Song.Title}"
+                                                           FontSize="12.5"
+                                                           Foreground="{DynamicResource Theme.TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Song.Artist}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource Theme.TextMuted}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+
+                                            <Button Grid.Column="1"
+                                                    Classes="pickToggle"
+                                                    Classes.added="{Binding IsInCollection}"
+                                                    Tag="{Binding}"
+                                                    Click="OnToggleCandidateSongClick"
+                                                    VerticalAlignment="Center">
+                                                <Panel>
+                                                    <TextBlock Text="{DynamicResource Collections.Add}" IsVisible="{Binding !IsInCollection}"/>
+                                                    <TextBlock Text="{DynamicResource Collections.Added}" IsVisible="{Binding IsInCollection}"/>
+                                                </Panel>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <Button Grid.Row="3"
+                            Content="{DynamicResource Action.Done}"
+                            Command="{Binding CloseAddSongsCommand}"
+                            HorizontalAlignment="Right"
+                            Background="{DynamicResource Theme.InverseBg}"
+                            Foreground="{DynamicResource Theme.InverseFg}"
+                            FontSize="12"
+                            Padding="18,6"
+                            CornerRadius="3"
+                            Margin="0,14,0,0"
+                            Cursor="Hand"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
+</UserControl>

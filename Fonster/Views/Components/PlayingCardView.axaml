@@ -1,0 +1,597 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Components"
+             xmlns:services="using:Fonster.Services"
+             xmlns:components="using:Fonster.Views.Components"
+             x:Class="Fonster.Views.Components.PlayingCardView"
+             x:Name="Root"
+             x:DataType="vm:PlayingCardViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.ctrlIcon">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Opacity" Value="0.72"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.ctrlIcon:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.ctrlIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ctrlIcon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ctrlIcon.active">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+
+        <!-- 居中锐角方形播放/暂停按钮 -->
+        <Style Selector="Button.playSquare">
+            <Setter Property="Background" Value="{DynamicResource Theme.InverseBg}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.playSquare:pointerover">
+            <Setter Property="Opacity" Value="0.86"/>
+        </Style>
+        <Style Selector="Button.playSquare:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Theme.InverseBg}"/>
+        </Style>
+
+        <!-- 极细线条 + 小方块滑块进度条 -->
+        <Style Selector="Slider.nordicProgress">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Track Name="PART_Track"
+                           Orientation="Horizontal"
+                           Minimum="{TemplateBinding Minimum}"
+                           Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center"
+                                          Height="18">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" Height="18">
+                                            <Border Height="2" Background="{DynamicResource Theme.LineStrong}" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center"
+                                          Height="18">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" Height="18">
+                                            <Border Height="1.5" Background="{DynamicResource Theme.LineHairline}" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Track.Thumb>
+                            <Thumb Width="7" Height="7">
+                                <Thumb.Template>
+                                    <ControlTemplate>
+                                        <Border Width="7" Height="7" Background="{DynamicResource Theme.LineStrong}" CornerRadius="1"/>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- 队列行悬停 -->
+        <Style Selector="Border.queueRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.queueRow:pointerover">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+        </Style>
+        <Style Selector="Border.queueRow Button.qRemove">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="Border.queueRow:pointerover Button.qRemove">
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+
+        <!-- 卡片外壳：默认悬浮卡片 vs 无界分栏 -->
+        <Style Selector="Border.cardShell">
+            <Setter Property="Background" Value="{DynamicResource Theme.CardSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.LineHairline}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="BoxShadow" Value="0 12 34 0 #12000000"/>
+        </Style>
+        <Style Selector="Border.cardShell.borderless">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
+        </Style>
+
+        <!-- 内容区边距 -->
+        <Style Selector="Grid.cardContent">
+            <Setter Property="Margin" Value="26,20,26,22"/>
+        </Style>
+        <Style Selector="Border.cardShell.borderless Grid.cardContent">
+            <Setter Property="Margin" Value="0,12,4,12"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="cardShell"
+            Classes.borderless="{Binding Appearance.UsesBorderlessCardLayout}"
+            ClipToBounds="True">
+
+        <Grid ColumnDefinitions="Auto, *">
+
+            <!-- 无界分栏模式专属：左侧留白 + 等高极细竖线 -->
+            <Border Grid.Column="0"
+                    IsVisible="{Binding Appearance.IsBorderlessCard}"
+                    Width="1"
+                    Background="{DynamicResource Theme.LineHairline}"
+                    VerticalAlignment="Stretch"
+                    Margin="14,0,30,0"/>
+
+            <Grid Grid.Column="1">
+
+                <!-- ================= 主视图：播放卡本体 ================= -->
+                <Grid Classes="cardContent" RowDefinitions="Auto, *, Auto, Auto, Auto">
+
+                    <!-- 0. 顶栏 -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" MinHeight="22" Margin="0,0,0,8">
+
+                        <!-- 大窗：左上角大写规格信息 -->
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Player.ExpandedSpecText}"
+                                   IsVisible="{Binding #Root.IsExpandedMode}"
+                                   FontFamily="Consolas, Menlo, Courier New"
+                                   FontSize="10"
+                                   LetterSpacing="1.4"
+                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- 右侧：小窗时显示右上角规格，大窗时显示右上角队列开关 -->
+                        <Panel Grid.Column="1" VerticalAlignment="Center">
+                            <Border IsVisible="{Binding !#Root.IsExpandedMode}"
+                                    BorderBrush="{DynamicResource Theme.LineHairline}"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    Padding="6,2">
+                                <TextBlock Text="{Binding Player.SpecSummaryText}"
+                                           IsVisible="{Binding Player.HasSpecSummary}"
+                                           FontSize="9.5"
+                                           LetterSpacing="0.8"
+                                           Foreground="{DynamicResource Theme.BadgeSq}"/>
+                            </Border>
+
+                            <Button Classes="ctrlIcon"
+                                    Width="28" Height="28"
+                                    IsVisible="{Binding #Root.IsExpandedMode}"
+                                    Command="{Binding ToggleQueueCommand}"
+                                    ToolTip.Tip="{DynamicResource Player.QueueTip}">
+                                <Viewbox Width="15" Height="15">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.5" StrokeLineCap="Round"
+                                              Data="M4 7h16 M4 12h16 M4 17h11"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+                        </Panel>
+                    </Grid>
+
+                    <!-- 1. 画框式专辑封面 -->
+                    <Border Grid.Row="1"
+                            Width="{Binding #Root.CoverSize}"
+                            Height="{Binding #Root.CoverSize}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource Theme.ModalSurface}"
+                            BorderBrush="{DynamicResource Theme.LineHairline}"
+                            BorderThickness="1"
+                            CornerRadius="2"
+                            Padding="6"
+                            BoxShadow="0 12 28 0 #1C000000">
+                        <Grid>
+                            <Border Background="{DynamicResource Theme.TileSurface}">
+                                <Viewbox Margin="26" IsVisible="{Binding !Player.HasCover}">
+                                    <Grid Width="100" Height="100">
+                                        <Ellipse Width="94" Height="94" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                        <Ellipse Width="58" Height="58" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                        <Ellipse Width="20" Height="20" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                    </Grid>
+                                </Viewbox>
+                            </Border>
+
+                            <Image Source="{Binding Player.CurrentCover}"
+                                   IsVisible="{Binding Player.HasCover}"
+                                   Stretch="UniformToFill"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- 2. 歌名 + 心形收藏 + 歌手-专辑 + （大窗展开）三行歌词 -->
+                    <StackPanel Grid.Row="2" Spacing="6" Margin="0,16,0,10">
+
+                        <!-- 小窗紧凑态：居中排布 -->
+                        <StackPanel IsVisible="{Binding !#Root.IsExpandedMode}" Spacing="4">
+                            <TextBlock Text="{Binding Player.CurrentSong.Title}"
+                                       IsVisible="{Binding Player.HasCurrentSong}"
+                                       FontSize="15.5"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource Theme.TextPrimary}"
+                                       HorizontalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{DynamicResource Player.NoTrack}"
+                                       IsVisible="{Binding !Player.HasCurrentSong}"
+                                       FontSize="14.5"
+                                       FontWeight="Light"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding Player.ArtistAlbumText}"
+                                       IsVisible="{Binding Player.HasCurrentSong}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       HorizontalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{DynamicResource Player.NoTrackSub}"
+                                       IsVisible="{Binding !Player.HasCurrentSong}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource Theme.TextMuted}"
+                                       HorizontalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <!-- 大窗展开态：左对齐斜体衬线歌名 + 右侧心形 + 细线三行歌词 -->
+                        <StackPanel IsVisible="{Binding #Root.IsExpandedMode}" Spacing="6">
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Panel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock Text="{Binding Player.CurrentSong.Title}"
+                                               IsVisible="{Binding Player.HasCurrentSong}"
+                                               FontFamily="Georgia, Times New Roman, SimSun"
+                                               FontStyle="Italic"
+                                               FontSize="22"
+                                               Foreground="{DynamicResource Theme.TextPrimary}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{DynamicResource Player.NoTrack}"
+                                               IsVisible="{Binding !Player.HasCurrentSong}"
+                                               FontFamily="Georgia, Times New Roman, SimSun"
+                                               FontStyle="Italic"
+                                               FontSize="20"
+                                               Foreground="{DynamicResource Theme.TextMuted}"/>
+                                </Panel>
+
+                                <Button Grid.Column="1"
+                                        Classes="ctrlIcon"
+                                        Width="28" Height="28"
+                                        IsVisible="{Binding Player.HasCurrentSong}"
+                                        Command="{Binding ToggleFavoriteCommand}"
+                                        ToolTip.Tip="{DynamicResource Player.FavoriteTip}">
+                                    <Viewbox Width="16" Height="16">
+                                        <Canvas Width="24" Height="24">
+                                            <Path IsVisible="{Binding !Player.IsCurrentFavorite}"
+                                                  Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            <Path IsVisible="{Binding Player.IsCurrentFavorite}"
+                                                  Fill="{DynamicResource Theme.Danger}" Stroke="{DynamicResource Theme.Danger}" StrokeThickness="1.5"
+                                                  Data="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{Binding Player.ArtistAlbumText}"
+                                       IsVisible="{Binding Player.HasCurrentSong}"
+                                       FontFamily="Consolas, Menlo, Microsoft YaHei UI"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{DynamicResource Player.NoTrackSub}"
+                                       IsVisible="{Binding !Player.HasCurrentSong}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.TextMuted}"
+                                       TextTrimming="CharacterEllipsis"/>
+
+                            <Border BorderBrush="{DynamicResource Theme.LineHairline}"
+                                    BorderThickness="0,1,0,1"
+                                    Padding="0,12"
+                                    Margin="0,10,0,2"
+                                    MinHeight="88">
+                                <Grid VerticalAlignment="Center">
+                                    <StackPanel IsVisible="{Binding Player.HasSyncedLyrics}" Spacing="6">
+                                        <TextBlock Text="{Binding Player.PrevLyric}"
+                                                   FontFamily="Consolas, Menlo, Microsoft YaHei UI"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MinHeight="16"/>
+                                        <TextBlock Text="{Binding Player.CurrentLyric}"
+                                                   FontFamily="Georgia, Times New Roman, SimSun"
+                                                   FontStyle="Italic"
+                                                   FontSize="13.5"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MinHeight="18"/>
+                                        <TextBlock Text="{Binding Player.NextLyric}"
+                                                   FontFamily="Consolas, Menlo, Microsoft YaHei UI"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MinHeight="16"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{DynamicResource Player.NoLyrics}"
+                                               IsVisible="{Binding !Player.HasSyncedLyrics}"
+                                               FontFamily="Georgia, Times New Roman, SimSun"
+                                               FontStyle="Italic"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+
+                    </StackPanel>
+
+                    <!-- 3. 播放进度条 + 时间 -->
+                    <StackPanel Grid.Row="3" Spacing="4" Margin="0,0,0,12">
+                        <Slider x:Name="ProgressSlider"
+                                Classes="nordicProgress"
+                                Minimum="0"
+                                Maximum="{Binding Player.Duration}"
+                                Value="{Binding Player.CurrentPosition, Mode=TwoWay}"
+                                IsEnabled="{Binding Player.HasCurrentSong}"/>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding Player.CurrentTimeText}"
+                                       FontFamily="Consolas, Menlo, Courier New"
+                                       FontSize="10.5"
+                                       Foreground="{DynamicResource Theme.TextMuted}"/>
+                            <TextBlock Grid.Column="2"
+                                       Text="{Binding Player.TotalTimeText}"
+                                       FontFamily="Consolas, Menlo, Courier New"
+                                       FontSize="10.5"
+                                       Foreground="{DynamicResource Theme.TextMuted}"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- 4. 控制栏 -->
+                    <Grid Grid.Row="4" ColumnDefinitions="*, Auto, *">
+
+                        <!-- 左侧槽位 -->
+                        <Panel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Button Classes="ctrlIcon"
+                                    IsVisible="{Binding !#Root.IsExpandedMode}"
+                                    Command="{Binding CycleLoopModeCommand}">
+                                <Panel>
+                                    <Viewbox Width="15" Height="15" IsVisible="{Binding Player.IsListLoop}" ToolTip.Tip="{DynamicResource Player.LoopListTip}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <Grid IsVisible="{Binding Player.IsSingleLoop}" ToolTip.Tip="{DynamicResource Player.LoopSingleTip}">
+                                        <Viewbox Width="15" Height="15">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                                                      Data="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock Text="1" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Viewbox Width="15" Height="15" IsVisible="{Binding Player.IsSequentialLoop}" ToolTip.Tip="{DynamicResource Player.LoopOrderTip}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextMuted}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M4 12h16 M15 7l5 5-5 5"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Panel>
+                            </Button>
+
+                            <Button Classes="ctrlIcon"
+                                    Classes.active="{Binding Player.IsShuffle}"
+                                    IsVisible="{Binding #Root.IsExpandedMode}"
+                                    Command="{Binding ToggleShuffleCommand}"
+                                    ToolTip.Tip="{DynamicResource Player.ShuffleTip}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                                    <Viewbox Width="15" Height="15">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22 M18 2l4 4-4 4 M2 6h1.9c1.5 0 2.9.9 3.6 2.2 M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8 M18 14l4 4-4 4"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <Ellipse Width="3" Height="3" Fill="{DynamicResource Theme.TextPrimary}" HorizontalAlignment="Center" IsVisible="{Binding Player.IsShuffle}"/>
+                                </StackPanel>
+                            </Button>
+                        </Panel>
+
+                        <!-- 中央：上一曲 / 方框播放暂停 / 下一曲 -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+                            <Button Classes="ctrlIcon" Command="{Binding PreviousCommand}" ToolTip.Tip="{DynamicResource Player.PreviousTip}">
+                                <Viewbox Width="15" Height="15">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                              Data="M19 20L9 12l10-8v16z M5 19V5"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+
+                            <Button Classes="playSquare" Command="{Binding TogglePlayPauseCommand}" ToolTip.Tip="{DynamicResource Player.PlayPauseTip}">
+                                <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="2,0,0,0" IsVisible="{Binding !Player.IsPlaying}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Fill="{DynamicResource Theme.InverseFg}" Data="M6 4l14 8-14 8V4z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <Viewbox Width="14" Height="14" IsVisible="{Binding Player.IsPlaying}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.InverseFg}" StrokeThickness="2.2" StrokeLineCap="Round"
+                                                  Data="M8 5v14 M16 5v14"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Panel>
+                            </Button>
+
+                            <Button Classes="ctrlIcon" Command="{Binding NextCommand}" ToolTip.Tip="{DynamicResource Player.NextTip}">
+                                <Viewbox Width="15" Height="15">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                              Data="M5 4l10 8-10 8V4z M19 5v14"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- 右侧槽位 -->
+                        <Panel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Classes="ctrlIcon"
+                                    IsVisible="{Binding !#Root.IsExpandedMode}"
+                                    Command="{Binding ToggleQueueCommand}"
+                                    ToolTip.Tip="{DynamicResource Player.QueueTip}">
+                                <Viewbox Width="16" Height="16">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round"
+                                              Data="M4 6h16 M4 12h16 M4 18h10"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+
+                            <Button Classes="ctrlIcon"
+                                    IsVisible="{Binding #Root.IsExpandedMode}"
+                                    Command="{Binding CycleLoopModeCommand}">
+                                <Panel>
+                                    <Viewbox Width="15" Height="15" IsVisible="{Binding Player.IsListLoop}" ToolTip.Tip="{DynamicResource Player.LoopListTip}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <Grid IsVisible="{Binding Player.IsSingleLoop}" ToolTip.Tip="{DynamicResource Player.LoopSingleTip}">
+                                        <Viewbox Width="15" Height="15">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                                                      Data="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock Text="1" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Viewbox Width="15" Height="15" IsVisible="{Binding Player.IsSequentialLoop}" ToolTip.Tip="{DynamicResource Player.LoopOrderTip}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextMuted}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M4 12h16 M15 7l5 5-5 5"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Panel>
+                            </Button>
+                        </Panel>
+
+                    </Grid>
+
+                </Grid>
+
+                <!-- ================= 浮层：播放队列抽屉窗口 ================= -->
+                <Border IsVisible="{Binding IsQueueOpen}"
+                        Background="{DynamicResource Theme.ModalSurface}"
+                        BorderBrush="{DynamicResource Theme.ModalBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="24,20">
+                    <Grid RowDefinitions="Auto, *">
+
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" Margin="0,0,0,14">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Player.QueueTitle}" FontSize="12" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                                <TextBlock Text="{Binding Player.Queue.Count}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Content="{DynamicResource Player.QueueClear}"
+                                    Command="{Binding ClearQueueCommand}"
+                                    Background="Transparent" BorderThickness="0"
+                                    FontSize="11" Foreground="{DynamicResource Theme.Danger}"
+                                    Margin="0,0,8,0" Cursor="Hand"/>
+
+                            <Button Grid.Column="2"
+                                    Classes="ctrlIcon"
+                                    Width="24" Height="24"
+                                    Command="{Binding CloseQueueCommand}">
+                                <Path Width="10" Height="10" Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.3" StrokeLineCap="Round"/>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Grid.Row="1"
+                                   Text="{DynamicResource Player.QueueEmpty}"
+                                   IsVisible="{Binding !Player.Queue.Count}"
+                                   FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                        <ContentControl Grid.Row="1" Content="{Binding QueueContent}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:PlayingCardViewModel">
+                        <ListBox ItemsSource="{Binding Player.Queue}" Background="Transparent" BorderThickness="0" Padding="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="services:SongItem">
+                                        <Border Classes="queueRow"
+                                                components:SongContextMenu.Song="{Binding}"
+                                                BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,0,0,1"
+                                                Padding="6,9"
+                                                Tag="{Binding}"
+                                                PointerPressed="OnQueueItemPressed">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding Title}" FontSize="12.5" Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Artist}" FontSize="10.5" Foreground="{DynamicResource Theme.TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+
+                                                <Button Grid.Column="1"
+                                                        Classes="ctrlIcon qRemove"
+                                                        Width="22" Height="22"
+                                                        Tag="{Binding}"
+                                                        Click="OnRemoveQueueItemClick">
+                                                    <Path Width="9" Height="9" Data="M 1,1 L 8,8 M 8,1 L 1,8" Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.2" StrokeLineCap="Round"/>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

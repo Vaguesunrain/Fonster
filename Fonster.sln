@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36310.24 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fonster", "Fonster\Fonster.csproj", "{8785F97C-F402-4B3C-BB85-8EC7504A587C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8785F97C-F402-4B3C-BB85-8EC7504A587C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8785F97C-F402-4B3C-BB85-8EC7504A587C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8785F97C-F402-4B3C-BB85-8EC7504A587C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8785F97C-F402-4B3C-BB85-8EC7504A587C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {032C2593-0A2B-4C45-B2D3-A17BD7BE2599}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,282 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Fonster.ViewModels"
+        x:Class="Fonster.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Fonster"
+        Width="1080" Height="660"
+        MinWidth="860" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Theme.WindowBg}"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly">
+
+    <Window.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,6"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="LetterSpacing" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Button.winCtrl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.winCtrl:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.winCtrl:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.equalizerBackdrop">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="Border.equalizerBackdrop.open">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid>
+
+        <!-- ================= 第零层：背景壁纸 + 海雾/极光动态氛围 ================= -->
+        <Panel IsHitTestVisible="False">
+            <Image Source="{Binding Wallpaper.CurrentWallpaper}"
+                   Stretch="UniformToFill"
+                   Margin="-90"
+                   IsVisible="{Binding Wallpaper.CurrentWallpaper, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Image.Effect>
+                    <BlurEffect Radius="40"/>
+                </Image.Effect>
+            </Image>
+
+            <Panel Opacity="{Binding Wallpaper.MistOpacity}">
+                <Border x:Name="MistLayerBorder">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#FAECF2F6" Offset="0.00"/>
+                            <GradientStop Color="#CFF1F5F8" Offset="0.38"/>
+                            <GradientStop Color="#FFF7F8F6" Offset="0.58"/>
+                            <GradientStop Color="#F2EAE7DF" Offset="0.72"/>
+                            <GradientStop Color="#FFE1DDD3" Offset="1.00"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- 斜向主极光帘幕（白天为柔和柔光，夜间化为翡翠/封面主极光带） -->
+                <Border x:Name="AuroraLayer1" Margin="-140" RenderTransform="rotate(-11deg)"/>
+
+                <!-- 斜向伴生极光带（与主极光形成交叉层次） -->
+                <Border x:Name="AuroraLayer2" Margin="-140" RenderTransform="rotate(8deg)"/>
+            </Panel>
+        </Panel>
+
+        <!-- ================= 第一层：主界面框架（外层透明 Border 承接全窗空白拖动） ================= -->
+        <Border Padding="44,32,44,24"
+                IsHitTestVisible="{Binding !IsEqualizerOpen}"
+                Background="Transparent"
+                PointerPressed="OnTitleBarPointerPressed">
+
+            <Grid RowDefinitions="Auto, Auto, *, Auto">
+
+                <!-- 第 0 行：顶部斜体标题区 -->
+                <Grid Grid.Row="0" Background="Transparent" Margin="0,0,0,28">
+                    <TextBlock Text="Fonster"
+                               FontFamily="Georgia, Times New Roman"
+                               FontStyle="Italic"
+                               FontSize="32"
+                               Foreground="{DynamicResource Theme.TextPrimary}"/>
+                </Grid>
+
+                <!-- 第 1 行：左侧导航栏（右列与主体保持一致的 1/3 弹性比例） -->
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition Width="1*" MinWidth="310" MaxWidth="560"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="26">
+                        <Button Classes="nav" Content="{DynamicResource Nav.Songs}" Command="{Binding NavigateCommand}" CommandParameter="Songs"/>
+                        <Button Classes="nav" Content="{DynamicResource Nav.Artists}" Command="{Binding NavigateCommand}" CommandParameter="Artists"/>
+                        <Button Classes="nav" Content="{DynamicResource Nav.Collections}" Command="{Binding NavigateCommand}" CommandParameter="Collections"/>
+                        <Button Classes="nav" Content="{DynamicResource Nav.Albums}" Command="{Binding NavigateCommand}" CommandParameter="Albums"/>
+                        <Button Classes="nav" Content="{DynamicResource Nav.Folders}" Command="{Binding NavigateCommand}" CommandParameter="Folders"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 第 2 行：核心主体区（左 2/3 子页面，右 1/3 播放卡且高占 ~2/3 留出右上方呼吸空间） -->
+                <Grid Grid.Row="2" x:Name="BodyGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition Width="1*" MinWidth="310" MaxWidth="560"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" RowDefinitions="Auto, *">
+                        <Border Grid.Row="0" Height="1" Background="{DynamicResource Theme.LineStrong}" Margin="0,0,0,20"
+                                IsVisible="{Binding !Wallpaper.IsFramelessCard}"/>
+                        <ContentControl Grid.Row="1" Content="{Binding CurrentPage}"/>
+                    </Grid>
+
+                    <!-- 贴底锚定，Height 由 MainWindow.axaml.cs 动态设为 ~2/3 窗口高度 -->
+                    <ContentControl Grid.Column="2"
+                                    x:Name="PlayingCardHost"
+                                    Content="{Binding PlayingCard}"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Stretch"/>
+                </Grid>
+
+                <!-- 第 3 行：底部栏 -->
+                <Grid Grid.Row="3" Margin="0,24,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition Width="1*" MinWidth="310" MaxWidth="560"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左栏：设置 | 顺序播放 | 随机播放 | 均衡器 .......... 沉浸式放大按钮 -->
+                    <Grid Grid.Column="0" ColumnDefinitions="Auto, *, Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                            <Button Classes="nav" Command="{Binding OpenSettingCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Viewbox Width="15" Height="15">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                                            <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.6"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="{DynamicResource Action.Setting}" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Border Width="1" Height="12" Background="{DynamicResource Theme.LineHairline}" VerticalAlignment="Center"/>
+
+                            <Button Classes="nav"
+                                    Command="{Binding PlayPageSequentialCommand}"
+                                    ToolTip.Tip="{DynamicResource Action.PlaySequentialTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Viewbox Width="13" Height="13">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M6 4l13 8-13 8V4z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="{DynamicResource Action.PlaySequential}" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="nav"
+                                    Command="{Binding PlayPageShuffleCommand}"
+                                    ToolTip.Tip="{DynamicResource Action.PlayShuffleTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22 M18 2l4 4-4 4 M2 6h1.9c1.5 0 2.9.9 3.6 2.2 M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8 M18 14l4 4-4 4"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="{DynamicResource Action.PlayShuffle}" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="nav"
+                                    Command="{Binding OpenEqualizerCommand}"
+                                    ToolTip.Tip="{DynamicResource Equalizer.Title}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.6" StrokeLineCap="Round"
+                                                  Data="M5 3v5 M5 12v9 M12 3v11 M12 18v3 M19 3v3 M19 10v11 M2 8h6 M9 18h6 M16 6h6"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="{DynamicResource Equalizer.Title}" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <Border Grid.Column="1" Background="Transparent"/>
+
+                        <!-- 沉浸式窗口入口（放大化斜向双箭头图标，不触及右侧 PlayingCard） -->
+                        <Button Grid.Column="2"
+                                Classes="nav"
+                                Command="{Binding OpenImmersiveCommand}"
+                                ToolTip.Tip="{DynamicResource Action.ImmersiveTip}">
+                            <Viewbox Width="15" Height="15">
+                                <Canvas Width="24" Height="24">
+                                    <Path Stroke="{DynamicResource Theme.TextPrimary}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                          Data="M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+
+                    <!-- 右下角：窗口控制 -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                        <Button Classes="winCtrl" Click="OnMinimizeClick" ToolTip.Tip="{DynamicResource Action.Minimize}">
+                            <Path Width="14" Height="14" Data="M 2,7 L 12,7" Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.3" StrokeLineCap="Round"/>
+                        </Button>
+                        <Button Classes="winCtrl" Click="OnMaximizeClick" ToolTip.Tip="{DynamicResource Action.Maximize}">
+                            <Path Width="14" Height="14" Data="M 2.5,2.5 L 11.5,2.5 L 11.5,11.5 L 2.5,11.5 Z" Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.3" StrokeJoin="Round"/>
+                        </Button>
+                        <Button Classes="winCtrl" Click="OnCloseClick" ToolTip.Tip="{DynamicResource Action.Close}">
+                            <Path Width="14" Height="14" Data="M 3,3 L 11,11 M 11,3 L 3,11" Stroke="{DynamicResource Theme.TextSecondary}" StrokeThickness="1.3" StrokeLineCap="Round"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+            </Grid>
+        </Border>
+
+        <!-- ================= 第一点五层：沉浸式独立窗口 ================= -->
+        <ContentControl Content="{Binding ImmersiveContent}"
+                        IsVisible="{Binding IsImmersiveOpen}"/>
+
+        <!-- ================= 第二层：Setting 弹窗浮层 ================= -->
+        <Grid IsVisible="{Binding IsSettingOpen}">
+            <Border Background="#38000000" PointerPressed="OnSettingBackdropPointerPressed"/>
+            <ContentControl Content="{Binding SettingContent}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"/>
+        </Grid>
+
+        <Border Classes="equalizerBackdrop"
+                Classes.open="{Binding IsEqualizerOpen}"
+                IsHitTestVisible="{Binding IsEqualizerOpen}"
+                Background="#38000000"
+                PointerPressed="OnEqualizerBackdropPointerPressed"/>
+        <Grid IsVisible="{Binding IsEqualizerOpen}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="26*"/>
+                <ColumnDefinition Width="48*" MinWidth="480" MaxWidth="760"/>
+                <ColumnDefinition Width="26*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="21*"/>
+                <RowDefinition Height="58*" MinHeight="350" MaxHeight="520"/>
+                <RowDefinition Height="21*"/>
+            </Grid.RowDefinitions>
+            <ContentControl Grid.Row="1" Grid.Column="1"
+                            Content="{Binding EqualizerContent}"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"/>
+        </Grid>
+
+    </Grid>
+</Window>

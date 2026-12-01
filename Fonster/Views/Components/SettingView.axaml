@@ -1,0 +1,471 @@
+
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:Fonster.Models"
+             xmlns:vm="using:Fonster.ViewModels.Components"
+             xmlns:services="using:Fonster.Services"
+             x:Class="Fonster.Views.Components.SettingView"
+             x:DataType="vm:SettingViewModel"
+             Width="520"
+             MaxHeight="560">
+    <UserControl.Styles>
+        <Style Selector="Button.segBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.segBtn.active">
+            <Setter Property="Background" Value="{DynamicResource Theme.InverseBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.InverseFg}"/>
+        </Style>
+        <Style Selector="Button.segBtn:not(.active):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Theme.LineHairline}"/>
+        </Style>
+        <Style Selector="Button.segBtn.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Theme.TextPrimary}"/>
+        </Style>
+    </UserControl.Styles>
+    <Border Background="{DynamicResource Theme.ModalSurface}"
+            BorderBrush="{DynamicResource Theme.ModalBorder}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="32,28"
+            BoxShadow="0 16 40 0 #20000000">
+
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <!-- 顶部标题 + 关闭按钮 -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,24">
+                <TextBlock Grid.Column="0"
+                           Text="{DynamicResource Setting.Title}"
+                           FontSize="14"
+                           FontWeight="Medium"
+                           LetterSpacing="2"
+                           Foreground="{DynamicResource Theme.TextPrimary}"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1"
+                        Command="{Binding CloseCommand}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Width="28" Height="28"
+                        Padding="0"
+                        Cursor="Hand"
+                        ToolTip.Tip="{DynamicResource Action.Close}">
+                    <Path Width="12" Height="12"
+                          Data="M 1,1 L 11,11 M 11,1 L 1,11"
+                          Stroke="{DynamicResource Theme.TextSecondary}"
+                          StrokeThickness="1.3"
+                          StrokeLineCap="Round"/>
+                </Button>
+            </Grid>
+
+            <!-- 中间设置区 -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-16,0">
+                <StackPanel Spacing="24" Margin="0,0,24,0">
+
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource Setting.Section.Library}" FontSize="11" LetterSpacing="1.5"
+                                   Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <Button Content="{DynamicResource HiddenSongs.Title}"
+                                    Click="OnOpenHiddenSongsClick" FontSize="12" Cursor="Hand"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 分组：外观与壁纸 -->
+<StackPanel Spacing="10">
+    <TextBlock Text="{DynamicResource Setting.Section.Appearance}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
+    <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,15,0,0">
+        <StackPanel Spacing="20"><!-- 夜间极光模式开关 -->
+            <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,8">
+                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                    <TextBlock Text="{DynamicResource Setting.NightMode}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="{DynamicResource Setting.NightModeDesc}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1"
+                              IsChecked="{Binding Wallpaper.IsNightMode}"
+                              OnContent="" OffContent=""/>
+            </Grid>
+            <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*, Auto">
+
+                <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,12,0">
+                    <TextBlock Text="{DynamicResource Setting.Wallpaper}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="{DynamicResource Setting.WallpaperDesc}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="{DynamicResource Action.SelectImage}"
+                            Click="OnPickWallpaperClick"
+                            FontSize="12"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource Theme.LineHairline}"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Padding="12,6"
+                            Cursor="Hand"/>
+                    <Button Content="{DynamicResource Action.Clear}"
+                            Command="{Binding ClearWallpaperCommand}"
+                            FontSize="12"
+                            Background="Transparent"
+                            BorderBrush="#E2E2DC"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Padding="10,6"
+                            Foreground="{DynamicResource Theme.TextSecondary}"
+                            Cursor="Hand"/>
+
+                </StackPanel>
+
+
+            </Grid>
+            <!-- 已索引的壁纸下拉切换（有数据时显示） -->
+            <ComboBox ItemsSource="{Binding Wallpapers}"
+                      SelectedItem="{Binding SelectedWallpaper}"
+                      IsVisible="{Binding Wallpapers.Count}"
+                      HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="services:WallpaperItem">
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            </StackPanel>
+            <!-- 海雾浓度调节条 + 末尾重置按钮 -->
+            <StackPanel Spacing="6" Margin="0,6,0,0">
+                <TextBlock Text="{DynamicResource Setting.MistOpacity}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                <TextBlock Text="{DynamicResource Setting.MistOpacityDesc}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"/>
+
+                <Grid ColumnDefinitions="*, Auto, Auto" Margin="0,4,0,0">
+                    <!-- 拖动进度条 -->
+                    <Slider Grid.Column="0"
+                            Minimum="0.30"
+                            Maximum="1.00"
+                            TickFrequency="0.01"
+                            Value="{Binding Wallpaper.MistOpacity, Mode=TwoWay}"
+                            VerticalAlignment="Center"/>
+
+                    <!-- 实时百分比数值 -->
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Wallpaper.MistOpacityText}"
+                               FontSize="12"
+                               Foreground="#666666"
+                               Width="42"
+                               TextAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="8,0,12,0"/>
+
+                    <!-- 末尾重置按钮 -->
+                    <Button Grid.Column="2"
+                            Content="{DynamicResource Action.Reset}"
+                            Command="{Binding ResetMistOpacityCommand}"
+                            FontSize="12"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource Theme.LineHairline}"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Padding="10,5"
+                            Foreground="{DynamicResource Theme.TextSecondary}"
+                            VerticalAlignment="Center"
+                            Cursor="Hand"/>
+                </Grid>
+            </StackPanel>
+
+
+             <StackPanel Spacing="10" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="{DynamicResource Setting.DynamicMist}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                        <TextBlock Text="{DynamicResource Setting.DynamicMistDesc}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding Wallpaper.EnableDynamicMist}"
+                                  OnContent="" OffContent=""/>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto, *, Auto"
+                      IsVisible="{Binding Wallpaper.EnableDynamicMist}">
+                    <TextBlock Grid.Column="0"
+                               Text="{DynamicResource Setting.DynamicMistIntensity}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.TextSecondary}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"/>
+                    <Slider Grid.Column="1"
+                            Minimum="0.20"
+                            Maximum="0.80"
+                            TickFrequency="0.01"
+                            Value="{Binding Wallpaper.DynamicMistIntensity, Mode=TwoWay}"
+                            VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding Wallpaper.DynamicMistIntensityText}"
+                               FontSize="12"
+                               Foreground="#666666"
+                               Width="42"
+                               TextAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="8,0,0,0"/>
+                </Grid>
+            </StackPanel>
+            <!-- 播放卡片样式选择 -->
+            <Grid ColumnDefinitions="*, Auto" Margin="0,10,0,0">
+                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                    <TextBlock Text="{DynamicResource Setting.CardStyle}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="{DynamicResource Setting.CardStyleDesc}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        BorderBrush="{DynamicResource Theme.LineHairline}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="2"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Classes="segBtn"
+                                Classes.active="{Binding Wallpaper.IsCardStyle}"
+                                Content="{DynamicResource Setting.CardStyle.Card}"
+                                Command="{Binding SetCardStyleCommand}"
+                                CommandParameter="Card"/>
+                        <Button Classes="segBtn"
+                                Classes.active="{Binding Wallpaper.IsBorderlessCard}"
+                                Content="{DynamicResource Setting.CardStyle.Borderless}"
+                                Command="{Binding SetCardStyleCommand}"
+                                CommandParameter="Borderless"/>
+                        <Button Classes="segBtn"
+                                Classes.active="{Binding Wallpaper.IsFramelessCard}"
+                                Content="{DynamicResource Setting.CardStyle.Frameless}"
+                                Command="{Binding SetCardStyleCommand}"
+                                CommandParameter="Frameless"/>
+                    </StackPanel>
+
+                </Border>
+            </Grid>
+        </StackPanel>
+
+    </Border>
+</StackPanel>
+                    <!-- 分组 2：语言切换 (Language) -->
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource Setting.Section.Language}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="{DynamicResource Setting.AppLanguage}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding Languages}"
+                                          SelectedItem="{Binding SelectedLanguage}"
+                                          Width="140">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="services:LanguageModel">
+                                            <TextBlock Text="{Binding DisplayName}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 分组 3：音频过渡 -->
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource Setting.Section.Playback}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="{DynamicResource Setting.Crossfade}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                                    <TextBlock Text="{DynamicResource Setting.CrossfadeDesc}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding EnableFadeTransition}"
+                                              OnContent="" OffContent=""/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <!-- 分组：沉浸式窗口玻璃设置 -->
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource Setting.Section.Immersive}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <StackPanel Spacing="14">
+
+                                <!-- 玻璃底色三选一 -->
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Setting.GlassMode}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" CornerRadius="3" Padding="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <Button Classes="segBtn" Classes.active="{Binding Wallpaper.IsGlassFollowTheme}"
+                                                    Content="{DynamicResource Setting.GlassMode.Follow}"
+                                                    Command="{Binding SetGlassModeCommand}" CommandParameter="Follow"/>
+                                            <Button Classes="segBtn" Classes.active="{Binding Wallpaper.IsGlassWhite}"
+                                                    Content="{DynamicResource Setting.GlassMode.White}"
+                                                    Command="{Binding SetGlassModeCommand}" CommandParameter="White"/>
+                                            <Button Classes="segBtn" Classes.active="{Binding Wallpaper.IsGlassBlack}"
+                                                    Content="{DynamicResource Setting.GlassMode.Black}"
+                                                    Command="{Binding SetGlassModeCommand}" CommandParameter="Black"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- 玻璃 Alpha 0% ~ 100% -->
+                                <Grid ColumnDefinitions="Auto, *, Auto">
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Setting.GlassAlpha}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    <Slider Grid.Column="1" Minimum="0.00" Maximum="1.00" TickFrequency="0.01"
+                                            Value="{Binding Wallpaper.GlassAlpha, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Wallpaper.GlassAlphaText}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"
+                                               Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Text="{DynamicResource Setting.ImmersiveOscilloscope}" FontSize="13"
+                                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowImmersiveOscilloscope}"
+                                                  AutomationProperties.Name="{DynamicResource Setting.ImmersiveOscilloscope}"
+                                                  OnContent="" OffContent=""/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Text="{DynamicResource Setting.ImmersiveVisualizationMode}" FontSize="13"
+                                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" BorderBrush="{DynamicResource Theme.LineHairline}"
+                                            BorderThickness="1" CornerRadius="3" Padding="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <Button Classes="segBtn" Classes.active="{Binding IsWaveformVisualization}"
+                                                    Content="{DynamicResource Setting.Visualization.Waveform}"
+                                                    Command="{Binding SetImmersiveVisualizationModeCommand}"
+                                                    CommandParameter="{x:Static models:AudioVisualizationMode.Waveform}"/>
+                                            <Button Classes="segBtn" Classes.active="{Binding IsSpectrumVisualization}"
+                                                    Content="{DynamicResource Setting.Visualization.Spectrum}"
+                                                    Command="{Binding SetImmersiveVisualizationModeCommand}"
+                                                    CommandParameter="{x:Static models:AudioVisualizationMode.Spectrum}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <!-- 分组：任务栏歌词（仅 Windows 平台编译可见） -->
+                    <StackPanel Spacing="10" IsVisible="{Binding IsTaskbarLyricsSupported}">
+                        <TextBlock Text="{DynamicResource Setting.Section.TaskbarLyrics}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <StackPanel Spacing="14">
+
+                                <!-- 开关 -->
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                                        <TextBlock Text="{DynamicResource Setting.TaskbarLyricsEnable}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                                        <TextBlock Text="{DynamicResource Setting.TaskbarLyricsEnableDesc}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding EnableTaskbarLyrics}" OnContent="" OffContent=""/>
+                                </Grid>
+
+                                <StackPanel Spacing="14" IsVisible="{Binding EnableTaskbarLyrics}">
+                                    <!-- 样式二选一 -->
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Setting.TaskbarLyricsStyle}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" CornerRadius="3" Padding="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarStyleFadeRight}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsStyle.FadeRight}"
+                                                        Command="{Binding SetTaskbarStyleCommand}" CommandParameter="FadeRight"/>
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarStyleCenter}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsStyle.Center}"
+                                                        Command="{Binding SetTaskbarStyleCommand}" CommandParameter="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- 主题色三选一 -->
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Setting.TaskbarLyricsTheme}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" CornerRadius="3" Padding="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarThemeFollow}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsTheme.Follow}"
+                                                        Command="{Binding SetTaskbarThemeCommand}" CommandParameter="Follow"/>
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarThemeWhite}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsTheme.White}"
+                                                        Command="{Binding SetTaskbarThemeCommand}" CommandParameter="White"/>
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarThemeNight}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsTheme.Night}"
+                                                        Command="{Binding SetTaskbarThemeCommand}" CommandParameter="Night"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- 水平位置滑动条 -->
+                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Setting.TaskbarLyricsPos}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <Slider Grid.Column="1" Minimum="0.0" Maximum="1.0" TickFrequency="0.01"
+                                                Value="{Binding TaskbarHorizontalPosition, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TaskbarHorizontalPositionText}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    </Grid>
+                                    <!-- 居中 / 居左对齐 -->
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Setting.TaskbarLyricsAlign}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" CornerRadius="3" Padding="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarAlignCenter}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsAlign.Center}"
+                                                        Command="{Binding SetTaskbarAlignCommand}" CommandParameter="Center"/>
+                                                <Button Classes="segBtn" Classes.active="{Binding IsTaskbarAlignLeft}"
+                                                        Content="{DynamicResource Setting.TaskbarLyricsAlign.Left}"
+                                                        Command="{Binding SetTaskbarAlignCommand}" CommandParameter="Left"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- 歌词字号 10 ~ 22 -->
+                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Setting.TaskbarLyricsFontSize}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <Slider Grid.Column="1" Minimum="10.0" Maximum="22.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                                Value="{Binding TaskbarFontSize, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TaskbarFontSizeText}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    </Grid>
+                                    <!-- 歌词栏宽度 240 ~ 900 px -->
+                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Setting.TaskbarLyricsWidth}" FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <Slider Grid.Column="1" Minimum="240" Maximum="900" TickFrequency="10" IsSnapToTickEnabled="True"
+                                                Value="{Binding TaskbarBarWidth, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TaskbarBarWidthText}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   Width="52" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    </Grid>
+                                </StackPanel>
+
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <!-- 分组 4：关于 -->
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource Setting.Section.About}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <TextBlock Text="{DynamicResource Setting.AboutDesc}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"/>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 底部保存/完成 -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <Button Content="{DynamicResource Action.Done}"
+                        Command="{Binding CloseCommand}"
+                        Background="{DynamicResource Theme.InverseBg}"
+                        Foreground="{DynamicResource Theme.InverseFg}"
+                        FontSize="12"
+                        Padding="20,8"
+                        CornerRadius="3"
+                        Cursor="Hand"/>
+            </StackPanel>
+
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,148 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Components"
+             xmlns:services="using:Fonster.Services"
+             xmlns:components="using:Fonster.Views.Components"
+             x:Class="Fonster.Views.Components.ImmersiveQueueView"
+             x:DataType="vm:ImmersiveViewModel"
+             Width="380">
+
+    <UserControl.Styles>
+        <Style Selector="Button.qBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Opacity" Value="0.72"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.qBtn:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.qBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Border.qRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.qRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Theme.TileSurface}"/>
+        </Style>
+        <Style Selector="Border.qRow Button.qRemove">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="Border.qRow:pointerover Button.qRemove">
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- 右侧贴边全高抽屉 -->
+    <Border Background="{DynamicResource Theme.ModalSurface}"
+            BorderBrush="{DynamicResource Theme.ModalBorder}"
+            BorderThickness="1,0,0,0"
+            Padding="28,30,28,28"
+            BoxShadow="-16 0 40 0 #28000000">
+
+        <Grid RowDefinitions="Auto, *">
+
+            <!-- 顶栏：标题 + 曲目数 + 清空 + 关闭 -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" Margin="0,0,0,20">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Player.QueueTitle}"
+                               FontSize="13"
+                               LetterSpacing="1.6"
+                               Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="{Binding Player.Queue.Count}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.TextMuted}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Classes="qBtn"
+                        Content="{DynamicResource Player.QueueClear}"
+                        Command="{Binding ClearQueueCommand}"
+                        FontSize="11.5"
+                        Foreground="{DynamicResource Theme.Danger}"
+                        Margin="0,0,14,0"
+                        VerticalAlignment="Center"/>
+
+                <Button Grid.Column="2"
+                        Classes="qBtn"
+                        Width="26" Height="26"
+                        Command="{Binding CloseQueueCommand}"
+                        VerticalAlignment="Center">
+                    <Path Width="11" Height="11"
+                          Data="M 1,1 L 10,10 M 10,1 L 1,10"
+                          Stroke="{DynamicResource Theme.TextSecondary}"
+                          StrokeThickness="1.3"
+                          StrokeLineCap="Round"/>
+                </Button>
+            </Grid>
+
+            <!-- 空队列提示 -->
+            <TextBlock Grid.Row="1"
+                       Text="{DynamicResource Player.QueueEmpty}"
+                       IsVisible="{Binding !Player.Queue.Count}"
+                       FontSize="12"
+                       Foreground="{DynamicResource Theme.TextMuted}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+
+            <!-- 队列列表 -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Player.Queue}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="services:SongItem">
+                            <Border Classes="qRow"
+                                    components:SongContextMenu.Song="{Binding}"
+                                    BorderBrush="{DynamicResource Theme.LineHairline}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="8,11"
+                                    Tag="{Binding}"
+                                    PointerPressed="OnQueueItemPressed">
+                                <Grid ColumnDefinitions="*, Auto, Auto">
+                                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontSize="13"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Artist}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DurationText}"
+                                               FontFamily="Consolas, Menlo, Courier New"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"/>
+
+                                    <Button Grid.Column="2"
+                                            Classes="qBtn qRemove"
+                                            Width="22" Height="22"
+                                            Tag="{Binding}"
+                                            Click="OnRemoveQueueItemClick"
+                                            VerticalAlignment="Center">
+                                        <Path Width="9" Height="9"
+                                              Data="M 1,1 L 8,8 M 8,1 L 1,8"
+                                              Stroke="{DynamicResource Theme.TextSecondary}"
+                                              StrokeThickness="1.2"
+                                              StrokeLineCap="Round"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+        </Grid>
+    </Border>
+</UserControl>

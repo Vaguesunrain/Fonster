@@ -1,0 +1,480 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fonster.ViewModels.Pages"
+             x:Class="Fonster.Views.Pages.AlbumsView"
+             x:Name="Root"
+             x:DataType="vm:AlbumsViewModel"
+             Background="Transparent">
+
+    <UserControl.Styles>
+        <!-- 抽屉/鉴赏折叠标题栏按钮 -->
+        <Style Selector="Button.sectionHeader">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,6"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.sectionHeader:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.sectionHeader:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- 折叠箭头旋转动画 -->
+        <Style Selector="Path.chevron">
+            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Path.chevron.collapsed">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+        </Style>
+
+        <!-- 透明无底色专辑按钮 -->
+        <Style Selector="Button.albumBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Opacity" Value="0.92"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.albumBtn:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.albumBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.albumBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- 左右切换箭头按钮 -->
+        <Style Selector="Button.navArrow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Opacity" Value="0.45"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.navArrow:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Button.navArrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.virtualGrid ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+
+        <!-- ================= 视图 A：双层折叠专辑页（上层鉴赏 + 下层标准抽屉） ================= -->
+        <Grid RowDefinitions="Auto, *"
+              IsVisible="{Binding !IsAlbumOpened}">
+
+            <!-- 空状态提示 -->
+            <TextBlock Grid.RowSpan="2"
+                       Text="{DynamicResource Albums.EmptyHint}"
+                       IsVisible="{Binding IsEmpty}"
+                       FontSize="12"
+                       Foreground="{DynamicResource Theme.TextMuted}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+
+            <!-- ======== 第一层：可折叠【专辑鉴赏模式】 ======== -->
+            <StackPanel Grid.Row="0"
+                        IsVisible="{Binding !IsEmpty}"
+                        Margin="0,0,0,18">
+
+                <!-- 鉴赏区折叠控制条 -->
+                <Button Classes="sectionHeader" Command="{Binding ToggleShowcaseCommand}">
+                    <Grid ColumnDefinitions="Auto, *, Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Path Classes="chevron"
+                                  Classes.collapsed="{Binding !IsShowcaseExpanded}"
+                                  Width="10" Height="10"
+                                  Data="M 1,3 L 5,7 L 9,3"
+                                  Stroke="{DynamicResource Theme.TextSecondary}"
+                                  StrokeThickness="1.3"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"/>
+                            <TextBlock Text="{DynamicResource Albums.ShowcaseTitle}"
+                                       FontSize="11"
+                                       LetterSpacing="1.5"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Height="1" Background="{DynamicResource Theme.LineHairline}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+
+                <!-- 鉴赏舞台：左箭头 | 左侧副封面 | 中央凸显主封面 | 右侧副封面 | 右箭头 -->
+                <Grid ColumnDefinitions="Auto, *, Auto, *, Auto"
+                      IsVisible="{Binding IsShowcaseExpanded}"
+                      Background="Transparent"
+                      PointerWheelChanged="OnShowcaseWheelChanged"
+                      Margin="0,10,0,6">
+
+                    <!-- 左切换箭头 -->
+                    <Button Grid.Column="0"
+                            Classes="navArrow"
+                            Command="{Binding PreviousShowcaseCommand}"
+                            IsVisible="{Binding HasNeighbors}"
+                            VerticalAlignment="Center">
+                        <Path Width="16" Height="16"
+                              Data="M 11,2 L 4,8 L 11,14"
+                              Stroke="{DynamicResource Theme.TextPrimary}"
+                              StrokeThickness="1.3"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"/>
+                    </Button>
+
+                    <!-- 左侧副专辑 -->
+                    <Button Grid.Column="1"
+                            Classes="albumBtn"
+                            Command="{Binding PreviousShowcaseCommand}"
+                            IsVisible="{Binding HasNeighbors}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,12,24">
+                        <Grid Width="{Binding #Root.SideCoverSize}"
+                              Height="{Binding #Root.SideCoverSize}"
+                              Opacity="0.42">
+                            <Border CornerRadius="3"
+                                    Background="{DynamicResource Theme.TileSurface}"
+                                    BorderBrush="{DynamicResource Theme.LineHairline}"
+                                    BorderThickness="1">
+                                <Viewbox Margin="14" IsVisible="{Binding !PreviousAlbum.HasCover}">
+                                    <Grid Width="100" Height="100">
+                                        <Ellipse Width="76" Height="76" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1.2"/>
+                                        <TextBlock Text="{Binding PreviousAlbum.Initial}"
+                                                   FontSize="26" FontWeight="Light"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Viewbox>
+                            </Border>
+                            <Border CornerRadius="3" ClipToBounds="True" IsVisible="{Binding PreviousAlbum.HasCover}">
+                                <Image Source="{Binding PreviousAlbum.Cover}" Stretch="UniformToFill"/>
+                            </Border>
+                        </Grid>
+                    </Button>
+
+                    <!-- 中央凸显主专辑（弹性尺寸） -->
+                    <Button Grid.Column="2"
+                            Classes="albumBtn"
+                            Command="{Binding OpenFeaturedAlbumCommand}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="12,0">
+                        <StackPanel HorizontalAlignment="Center" Spacing="10">
+
+                            <Border Width="{Binding #Root.FeaturedCoverSize}"
+                                    Height="{Binding #Root.FeaturedCoverSize}"
+                                    CornerRadius="4"
+                                    Background="{DynamicResource Theme.TileSurface}"
+                                    BoxShadow="0 14 32 0 #22000000">
+                                <Grid>
+                                    <Viewbox Margin="18" IsVisible="{Binding !FeaturedAlbum.HasCover}">
+                                        <Grid Width="100" Height="100">
+                                            <Ellipse Width="96" Height="96" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                            <Ellipse Width="34" Height="34" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                            <TextBlock Text="{Binding FeaturedAlbum.Initial}"
+                                                       FontSize="30"
+                                                       FontWeight="Light"
+                                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Viewbox>
+
+                                    <Border CornerRadius="4" ClipToBounds="True" IsVisible="{Binding FeaturedAlbum.HasCover}">
+                                        <Image Source="{Binding FeaturedAlbum.Cover}" Stretch="UniformToFill"/>
+                                    </Border>
+
+                                    <Border CornerRadius="4" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- 中央凸显专辑名 -->
+                            <TextBlock Text="{Binding FeaturedAlbum.Title}"
+                                       FontSize="{Binding #Root.FeaturedTitleSize}"
+                                       FontWeight="Normal"
+                                       Foreground="{DynamicResource Theme.TextPrimary}"
+                                       HorizontalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxWidth="320"/>
+
+                            <!-- 歌手 · 曲目数 -->
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="5"
+                                        HorizontalAlignment="Center"
+                                        Margin="0,-6,0,0">
+                                <TextBlock Text="{Binding FeaturedAlbum.Artist}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource Theme.TextSecondary}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="150"/>
+                                <TextBlock Text="·" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                                <TextBlock Text="{Binding FeaturedAlbum.SongCount}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                <TextBlock Text="{DynamicResource Albums.SongsUnit}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 右侧副专辑 -->
+                    <Button Grid.Column="3"
+                            Classes="albumBtn"
+                            Command="{Binding NextShowcaseCommand}"
+                            IsVisible="{Binding HasNeighbors}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="12,0,0,24">
+                        <Grid Width="{Binding #Root.SideCoverSize}"
+                              Height="{Binding #Root.SideCoverSize}"
+                              Opacity="0.42">
+                            <Border CornerRadius="3"
+                                    Background="{DynamicResource Theme.TileSurface}"
+                                    BorderBrush="{DynamicResource Theme.LineHairline}"
+                                    BorderThickness="1">
+                                <Viewbox Margin="14" IsVisible="{Binding !NextAlbum.HasCover}">
+                                    <Grid Width="100" Height="100">
+                                        <Ellipse Width="76" Height="76" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1.2"/>
+                                        <TextBlock Text="{Binding NextAlbum.Initial}"
+                                                   FontSize="26" FontWeight="Light"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Viewbox>
+                            </Border>
+                            <Border CornerRadius="3" ClipToBounds="True" IsVisible="{Binding NextAlbum.HasCover}">
+                                <Image Source="{Binding NextAlbum.Cover}" Stretch="UniformToFill"/>
+                            </Border>
+                        </Grid>
+                    </Button>
+
+                    <!-- 右切换箭头 -->
+                    <Button Grid.Column="4"
+                            Classes="navArrow"
+                            Command="{Binding NextShowcaseCommand}"
+                            IsVisible="{Binding HasNeighbors}"
+                            VerticalAlignment="Center">
+                        <Path Width="16" Height="16"
+                              Data="M 5,2 L 12,8 L 5,14"
+                              Stroke="{DynamicResource Theme.TextPrimary}"
+                              StrokeThickness="1.3"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"/>
+                    </Button>
+
+                </Grid>
+            </StackPanel>
+
+            <!-- ======== 第二层：可折叠【标准方格抽屉】 ======== -->
+            <Grid Grid.Row="1"
+                  RowDefinitions="Auto, *"
+                  IsVisible="{Binding !IsEmpty}">
+
+                <!-- 抽屉折叠控制条 -->
+                <Button Grid.Row="0" Classes="sectionHeader" Command="{Binding ToggleDrawerCommand}">
+                    <Grid ColumnDefinitions="Auto, Auto, *">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Path Classes="chevron"
+                                  Classes.collapsed="{Binding !IsDrawerExpanded}"
+                                  Width="10" Height="10"
+                                  Data="M 1,3 L 5,7 L 9,3"
+                                  Stroke="{DynamicResource Theme.TextSecondary}"
+                                  StrokeThickness="1.3"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"/>
+                            <TextBlock Text="{DynamicResource Albums.DrawerTitle}"
+                                       FontSize="11"
+                                       LetterSpacing="1.5"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{ Binding AlbumCount}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource Theme.TextMuted}"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"/>
+
+                        <Border Grid.Column="2" Height="1" Background="{DynamicResource Theme.LineHairline}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+
+                <!-- 抽屉内容：标准方形专辑格子 -->
+                <!-- 抽屉内容：原生虚拟化按行排列方形专辑格子 -->
+                <ListBox Grid.Row="1"
+                         Classes="virtualGrid"
+                         ItemsSource="{Binding AlbumRows}"
+                         IsVisible="{Binding IsDrawerExpanded}"
+                         Margin="0,12,0,0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AlbumRow">
+                            <ItemsControl ItemsSource="{Binding}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AlbumItem">
+                                        <Button Classes="albumBtn"
+                                                Width="126"
+                                                Margin="0,0,24,28"
+                                                Tag="{Binding}"
+                                                Click="OnAlbumTileClick">
+
+                                            <StackPanel HorizontalAlignment="Left" Spacing="8">
+                                                <Grid Width="116" Height="116">
+                                                    <Border CornerRadius="3"
+                                                            Background="{DynamicResource Theme.TileSurface}"
+                                                            BorderBrush="{DynamicResource Theme.LineHairline}"
+                                                            BorderThickness="1">
+                                                        <Grid>
+                                                            <Ellipse Width="72" Height="72" Stroke="{DynamicResource Theme.LineHairline}" StrokeThickness="1"/>
+                                                            <TextBlock Text="{Binding Initial}"
+                                                                       IsVisible="{Binding !HasCover}"
+                                                                       FontSize="24"
+                                                                       FontWeight="Light"
+                                                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <Border CornerRadius="3" ClipToBounds="True" IsVisible="{Binding HasCover}">
+                                                        <Image Source="{Binding Cover}" Stretch="UniformToFill"/>
+                                                    </Border>
+
+                                                    <Border CornerRadius="3" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" IsHitTestVisible="False"/>
+                                                </Grid>
+
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="12.5"
+                                                           Foreground="{DynamicResource Theme.TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxWidth="116"/>
+
+                                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,-5,0,0">
+                                                    <TextBlock Text="{Binding SongCount}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                                    <TextBlock Text="{DynamicResource Albums.SongsUnit}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+        </Grid>
+
+        <!-- ================= 视图 B：专辑详情页（复用 SongsView） ================= -->
+        <Grid RowDefinitions="Auto, *"
+              IsVisible="{Binding IsAlbumOpened}">
+
+            <StackPanel Grid.Row="0" Spacing="16" Margin="0,0,0,18">
+
+                <!-- 返回上一级按钮 -->
+                <Button Classes="albumBtn"
+                        Command="{Binding BackToAlbumsCommand}"
+                        HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Path Width="14" Height="14"
+                              Data="M 9,3 L 4,7 L 9,11"
+                              Stroke="{DynamicResource Theme.TextPrimary}"
+                              StrokeThickness="1.3"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Albums.BackToList}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- 专辑方形小封面 + 标题信息 -->
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16"
+                            DataContext="{Binding SelectedAlbum}"
+                            x:DataType="vm:AlbumItem">
+
+                    <Grid Width="52" Height="52">
+                        <Border CornerRadius="3"
+                                Background="{DynamicResource Theme.TileSurface}"
+                                BorderBrush="{DynamicResource Theme.LineHairline}"
+                                BorderThickness="1">
+                            <TextBlock Text="{Binding Initial}"
+                                       IsVisible="{Binding !HasCover}"
+                                       FontSize="18" FontWeight="Light"
+                                       Foreground="{DynamicResource Theme.TextSecondary}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border CornerRadius="3" ClipToBounds="True" IsVisible="{Binding HasCover}">
+                            <Image Source="{Binding Cover}" Stretch="UniformToFill"/>
+                        </Border>
+                        <Border CornerRadius="3" BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="1" IsHitTestVisible="False"/>
+                    </Grid>
+
+                    <StackPanel VerticalAlignment="Center" Spacing="3">
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="20"
+                                   FontWeight="Light"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="{Binding Artist}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                            <TextBlock Text="·" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                            <TextBlock Text="{Binding SongCount}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"/>
+                            <TextBlock Text="{DynamicResource Albums.SongsUnit}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 直接嵌入并复用 SongsView -->
+            <ContentControl Grid.Row="1" Content="{Binding AlbumSongs}"/>
+
+        </Grid>
+
+    </Grid>
+</UserControl>
