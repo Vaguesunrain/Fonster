@@ -33,3 +33,12 @@ dotnet run --project .\Fonster\Fonster.csproj --configuration Release
 - **libmpv-2** 是原生播放引擎。Fonster 通过 C# 调用 libmpv 的 C API，实现音频解码和播放、进度跳转及均衡器滤镜。Windows 构建会把随项目提供的 `libmpv-2.dll` 复制到输出目录的 `Libs` 文件夹。移动构建产物时，请将该文件夹与可执行文件一起移动。 [libmpv 官方文档](https://github.com/mpv-player/mpv/blob/master/DOCS/man/libmpv.rst) · [随附库的许可声明](Fonster/Libs)
 
 如有问题或想反馈错误，请联系 [rsun3506@gmail.com](mailto:rsun3506@gmail.com)。
+
+## 展示
+
+<img width="1410" height="792" alt="image" src="https://github.com/user-attachments/assets/b17d05bf-0aaf-4134-b469-4bb410930f73" />
+<img width="1200" height="743" alt="Screenshot 2026-12-01 044902" src="https://github.com/user-attachments/assets/7fa724cd-3ac0-4bff-9a4f-e1fa665a255f" />
+<img width="487" height="534" alt="Screenshot 2026-12-01 044947" src="https://github.com/user-attachments/assets/f6496fa5-3dbf-45bf-9014-61374a61fb27" />
+
+<img width="1157" height="744" alt="Screenshot 2026-12-01 044914" src="https://github.com/user-attachments/assets/83a45375-d54a-47f3-923a-86bc3a678d18" />
+<img width="1195" height="771" alt="image" src="https://github.com/user-attachments/assets/3e46f888-d273-45a6-8b58-4dd225c701c1" />
