@@ -2,8 +2,10 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Fonster.Services;
+using Fonster.Updates;
 using Fonster.ViewModels;
 using Fonster.Views;
+using System;
 
 namespace Fonster;
 
@@ -25,9 +27,17 @@ public partial class App : Application
         CollectionService.Instance.Initialize(); // 新增：启动时加载歌单索引
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var viewModel = new MainWindowViewModel();
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainWindowViewModel(),
+                DataContext = viewModel,
+            };
+            desktop.MainWindow.Opened += (_, _) =>
+            {
+                if (Array.IndexOf(desktop.Args ?? [], UpdateLayout.ConfirmArgument) >= 0)
+                    UpdateService.ConfirmStartup();
+                else if (Array.IndexOf(desktop.Args ?? [], UpdateLayout.FailedArgument) < 0)
+                    _ = viewModel.Setting.CheckForUpdatesCommand.ExecuteAsync(null);
             };
         }
 

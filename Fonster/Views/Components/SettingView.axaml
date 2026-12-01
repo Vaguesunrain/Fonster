@@ -440,14 +440,41 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                    <!-- 分组 4：关于 -->
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource Updater.Section}" FontSize="11" LetterSpacing="1.5"
+                                   Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="{Binding InstalledUpdateVersion}" FontSize="12"
+                                           IsVisible="{Binding InstalledUpdateVersion, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                           Foreground="{DynamicResource Theme.TextPrimary}"/>
+                                <TextBlock Text="{Binding UpdateStatusText}" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                <WrapPanel>
+                                    <Button Classes="segBtn" Content="{DynamicResource Updater.Check}"
+                                            IsEnabled="{Binding CanCheckForUpdates}" Command="{Binding CheckForUpdatesCommand}"/>
+                                    <Button Classes="segBtn" Content="{DynamicResource Updater.Download}"
+                                            IsVisible="{Binding HasUpdateToDownload}" IsEnabled="{Binding CanDownloadUpdate}"
+                                            Command="{Binding DownloadUpdateCommand}"/>
+                                    <Button Classes="segBtn active" Content="{DynamicResource Updater.Restart}"
+                                            IsVisible="{Binding IsUpdateReady}" Click="OnRestartForUpdateClick"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
                     <StackPanel Spacing="10">
                         <TextBlock Text="{DynamicResource Setting.Section.About}" FontSize="11" LetterSpacing="1.5" Foreground="{DynamicResource Theme.TextMuted}"/>
                         <Border BorderBrush="{DynamicResource Theme.LineHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-                            <TextBlock Text="{DynamicResource Setting.AboutDesc}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource Theme.TextSecondary}"/>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="{Binding AboutDescription}" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                <Button Click="OnOpenRepositoryClick" Padding="0,2" Background="Transparent" BorderThickness="0"
+                                        Cursor="Hand" ToolTip.Tip="{DynamicResource Setting.Repository}">
+                                    <TextBlock Text="{Binding RepositoryUrl}" TextDecorations="Underline" FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextPrimary}"/>
+                                </Button>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 

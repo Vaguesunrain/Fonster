@@ -29,6 +29,7 @@
 		</ItemGroup>
 	</Target>
   <ItemGroup>
+    <Compile Remove="Updates/Launcher/**/*.cs" />
     <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
     <Folder Include="Libs\" />

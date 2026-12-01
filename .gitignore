@@ -364,3 +364,18 @@ FodyWeavers.xsd
 
 **/AvaloniaUI/BuildServices/
 AvaloniaUI/BuildServices/
+
+# Fonster component update artifacts
+.fonster-release-*/
+Fonster-win-x64.zip
+Fonster-app-win-x64.zip
+Fonster-libmpv-win-x64.zip
+/update.json
+/Fonster/update.json
+fonster-install.json
+fonster-version.json
+fonster-pending.json
+.fonster-ready
+.fonster-update-lock
+**/Fonster/versions/
+**/Fonster/Fonster.exe

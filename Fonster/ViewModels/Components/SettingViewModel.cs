@@ -92,6 +92,7 @@ public partial class SettingViewModel : ViewModelBase
     {
         _closeAction = closeAction;
         _selectedLanguage = Languages.First();
+        _preparedUpdate = _updates?.FindPrepared();
         LoadSettings();
     }
 
@@ -141,6 +142,8 @@ public partial class SettingViewModel : ViewModelBase
         if (value is not null)
         {
             LanguageService.Instance.SetLanguage(value.Code);
+            OnPropertyChanged(nameof(UpdateStatusText));
+            OnPropertyChanged(nameof(AboutDescription));
         }
     }
 

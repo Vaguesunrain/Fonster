@@ -49,7 +49,24 @@
     <system:String x:Key="Setting.Section.Language">语言 / LANGUAGE</system:String>
     <system:String x:Key="Setting.AppLanguage">界面语言</system:String>
     <system:String x:Key="Setting.Section.About">关于</system:String>
-    <system:String x:Key="Setting.AboutDesc">Fonster v0.1 欢迎使用，如有问题请联系rsun3506@gmail.com</system:String>
+    <system:String x:Key="Setting.Repository">打开 GitHub 仓库</system:String>
+    <system:String x:Key="Updater.Section">软件更新</system:String>
+    <system:String x:Key="Updater.Check">检查更新</system:String>
+    <system:String x:Key="Updater.Download">下载更新</system:String>
+    <system:String x:Key="Updater.Restart">重启并更新</system:String>
+    <system:String x:Key="Updater.Idle">可以检查 GitHub 上是否有新版本。</system:String>
+    <system:String x:Key="Updater.Checking">正在检查更新…</system:String>
+    <system:String x:Key="Updater.UpToDate">当前已是最新版本。</system:String>
+    <system:String x:Key="Updater.Available">发现新版本 v{0}。</system:String>
+    <system:String x:Key="Updater.Downloading">正在下载和校验更新…</system:String>
+    <system:String x:Key="Updater.Ready">v{0} 已下载，重启后应用。</system:String>
+    <system:String x:Key="Updater.NoRelease">GitHub 上暂无可用的组件更新。</system:String>
+    <system:String x:Key="Updater.CheckFailed">检查更新失败，请检查网络后重试。</system:String>
+    <system:String x:Key="Updater.DownloadFailed">未能准备更新，请重试。</system:String>
+    <system:String x:Key="Updater.RestartFailed">未能启动更新器，请重试。</system:String>
+    <system:String x:Key="Updater.StartFailed">新版启动失败，已返回上一版本。</system:String>
+    <system:String x:Key="Updater.PortableRequired">请使用 GitHub 发布的支持更新的 Windows x64 便携包。</system:String>
+    <system:String x:Key="Setting.AboutDesc">Fonster v{0} 欢迎使用，如有问题请联系rsun3506@gmail.com</system:String>
 
     <!-- ================= 文件夹页面 ================= -->
     <system:String x:Key="Folders.AddFolder">添加文件夹</system:String>
