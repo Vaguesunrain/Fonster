@@ -34,6 +34,7 @@ public partial class App : Application
             };
             desktop.MainWindow.Opened += (_, _) =>
             {
+                TrayService.Instance.Initialize();
                 if (Array.IndexOf(desktop.Args ?? [], UpdateLayout.ConfirmArgument) >= 0)
                     UpdateService.ConfirmStartup();
                 else if (Array.IndexOf(desktop.Args ?? [], UpdateLayout.FailedArgument) < 0)

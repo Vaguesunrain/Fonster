@@ -180,4 +180,12 @@
     <system:String x:Key="Setting.TaskbarLyricsAlign.Left">居左</system:String>
     <system:String x:Key="Setting.TaskbarLyricsFontSize">歌词字号</system:String>
     <system:String x:Key="Setting.TaskbarLyricsWidth">歌词栏宽度</system:String>
+
+    <!-- ================= 系统托盘 ================= -->
+    <system:String x:Key="Tray.Play">播放</system:String>
+    <system:String x:Key="Tray.Pause">暂停</system:String>
+    <system:String x:Key="Tray.Previous">上一曲</system:String>
+    <system:String x:Key="Tray.Next">下一曲</system:String>
+    <system:String x:Key="Tray.ShowWindow">显示主窗口</system:String>
+    <system:String x:Key="Tray.Exit">退出</system:String>
 </ResourceDictionary>

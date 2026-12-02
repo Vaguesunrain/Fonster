@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
 using System.IO;
@@ -16,6 +17,8 @@ public class LanguageModel
 public class LanguageService
 {
     public static LanguageService Instance { get; } = new();
+
+    public event Action? LanguageChanged;
 
     // 以后只需往这里追加新语言即可
     public List<LanguageModel> SupportedLanguages { get; } =
@@ -79,6 +82,7 @@ public class LanguageService
         app.Resources.MergedDictionaries.Add(newResource);
         _currentLanguageResource = newResource;
         _currentLanguageCode = language.Code;
+        LanguageChanged?.Invoke();
 
         if (persist)
         {
@@ -89,6 +93,17 @@ public class LanguageService
             }
             catch { }
         }
+    }
+
+    public string GetString(string key, string fallback)
+    {
+        if (Application.Current is { } app &&
+            app.TryFindResource(key, out object? value) &&
+            value is string text)
+        {
+            return text;
+        }
+        return fallback;
     }
 
     private bool IsSupported(string languageCode)

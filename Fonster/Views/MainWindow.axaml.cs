@@ -142,6 +142,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        TrayService.Instance.Shutdown();
         #if WINDOWS
                 TaskbarLyricsService.Instance.Shutdown();
         #endif

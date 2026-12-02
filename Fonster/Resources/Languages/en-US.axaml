@@ -160,4 +160,10 @@
     <system:String x:Key="Nav.Songs">Songs</system:String>
     <system:String x:Key="Action.Clear">Clear</system:String>
     <system:String x:Key="Action.ConfirmDelete">Confirm deletion</system:String>
+    <system:String x:Key="Tray.Play">Play</system:String>
+    <system:String x:Key="Tray.Pause">Pause</system:String>
+    <system:String x:Key="Tray.Previous">Previous track</system:String>
+    <system:String x:Key="Tray.Next">Next track</system:String>
+    <system:String x:Key="Tray.ShowWindow">Show Fonster</system:String>
+    <system:String x:Key="Tray.Exit">Exit</system:String>
 </ResourceDictionary>
