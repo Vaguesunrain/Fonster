@@ -33,3 +33,11 @@ Open **Folders → Add folder** and select a directory containing your music. Fo
 - **libmpv-2** is the native playback engine. Fonster calls the libmpv C API from C# for audio decoding and playback, seeking, and equalizer filters. The Windows build copies the bundled `libmpv-2.dll` into the output's `Libs` folder. Keep that folder with the executable when moving a build. [libmpv documentation](https://github.com/mpv-player/mpv/blob/master/DOCS/man/libmpv.rst) · [Bundled library notices](Fonster/Libs)
 
 For questions or bug reports, contact [rsun3506@gmail.com](mailto:rsun3506@gmail.com).
+
+## Looking
+<img width="1410" height="792" alt="image" src="https://github.com/user-attachments/assets/b17d05bf-0aaf-4134-b469-4bb410930f73" />
+<img width="1200" height="743" alt="Screenshot 2026-12-01 044902" src="https://github.com/user-attachments/assets/7fa724cd-3ac0-4bff-9a4f-e1fa665a255f" />
+<img width="487" height="534" alt="Screenshot 2026-12-01 044947" src="https://github.com/user-attachments/assets/f6496fa5-3dbf-45bf-9014-61374a61fb27" />
+
+<img width="1157" height="744" alt="Screenshot 2026-12-01 044914" src="https://github.com/user-attachments/assets/83a45375-d54a-47f3-923a-86bc3a678d18" />
+<img width="1195" height="771" alt="image" src="https://github.com/user-attachments/assets/3e46f888-d273-45a6-8b58-4dd225c701c1" />
